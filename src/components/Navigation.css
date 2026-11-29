@@ -1,5 +1,4 @@
-﻿
-/* ==========================================
+﻿/* ==========================================
    SAMA FBO - NAVIGATION PRINCIPALE
    Noir profond, vert emeraude et or
 ========================================== */
@@ -17,6 +16,7 @@
   border-right: 1px solid var(--border);
   background: rgba(7, 16, 11, 0.96);
   backdrop-filter: blur(18px);
+  box-sizing: border-box;
 }
 
 .sidebar-brand {
@@ -92,6 +92,7 @@
     transparent 350deg
   );
   opacity: 0;
+  pointer-events: none;
 }
 
 .nav-item::after,
@@ -102,6 +103,7 @@
   z-index: -1;
   border-radius: inherit;
   background: #0b1510;
+  pointer-events: none;
 }
 
 .nav-item > *,
@@ -146,6 +148,7 @@
 
 .nav-item svg,
 .mobile-nav-item svg {
+  display: block;
   flex-shrink: 0;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -206,22 +209,28 @@
     bottom: 0;
     left: 0;
     z-index: 9999;
+
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-around;
     gap: 4px;
+
     width: 100%;
-    min-height: 72px;
+    min-height: calc(72px + env(safe-area-inset-bottom));
     height: auto;
     margin: 0;
-    padding: 9px 8px calc(9px + env(safe-area-inset-bottom));
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+
+    box-sizing: border-box;
     overflow: visible;
+
     border-top: 1px solid rgba(16, 185, 129, 0.28);
     background: rgba(5, 11, 9, 0.97);
     box-shadow:
       0 -8px 30px rgba(0, 0, 0, 0.35),
       0 -2px 15px rgba(16, 185, 129, 0.08);
     backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
 
   .mobile-nav-item {
@@ -232,16 +241,45 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
+
     min-width: 0;
-    padding: 9px 3px;
+    min-height: 54px;
+    max-width: 130px;
+    padding: 7px 3px;
+
+    box-sizing: border-box;
     border: 1px solid transparent;
     border-radius: 12px;
+
     color: var(--muted);
     background: transparent;
+    font-family: inherit;
     font-size: 10px;
     font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
     white-space: nowrap;
+
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-nav-item svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+  }
+
+  .mobile-nav-item span {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: inherit;
+    line-height: 1.15;
+    text-align: center;
+    text-overflow: ellipsis;
   }
 
   .mobile-nav-item::after {
@@ -249,7 +287,7 @@
   }
 
   .mobile-nav-item.active {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: rgba(52, 211, 153, 0.45);
     color: #d1fae5;
     background: rgba(16, 185, 129, 0.1);
@@ -271,11 +309,15 @@
     bottom: calc(100% + 12px);
     left: auto;
     z-index: 10000;
+
     display: flex;
     flex-direction: column;
     gap: 7px;
+
     width: min(270px, calc(100vw - 20px));
     padding: 15px;
+    box-sizing: border-box;
+
     border: 1px solid rgba(16, 185, 129, 0.35);
     border-radius: 17px;
     background: rgba(7, 16, 11, 0.98);
@@ -283,6 +325,7 @@
       0 15px 40px rgba(0, 0, 0, 0.5),
       0 0 25px rgba(16, 185, 129, 0.12);
     backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
 
   .mobile-menu-title {
@@ -299,6 +342,7 @@
     gap: 12px;
     width: 100%;
     padding: 13px 12px;
+    box-sizing: border-box;
     border: 1px solid transparent;
     border-radius: 11px;
     color: var(--muted);
@@ -322,7 +366,7 @@
   }
 
   .dashboard {
-    padding-bottom: 110px;
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
   }
 }
 
