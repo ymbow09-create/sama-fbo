@@ -1,0 +1,83 @@
+﻿export type ForeverProduct = {
+  code: string
+  name: string
+  cc: number
+  client: number
+  pfc: number
+  fbo: number
+}
+
+export const FOREVER_CATALOG_DATE = 'Avril 2025'
+export const FOREVER_CATALOG_REGION = 'Sénégal - Mali - Guinée-Bissau'
+export const FOREVER_CATALOG_CURRENCY = 'XOF'
+
+export const foreverCatalog: ForeverProduct[] = [
+  { code: '015', name: "Pulpe d'Aloès", cc: 0.100, client: 19500, pfc: 18528, fbo: 13636 },
+  { code: '022', name: 'Aloe Lèvres', cc: 0.014, client: 3000, pfc: 2591, fbo: 1905 },
+  { code: '026', name: 'Pollen Forever', cc: 0.060, client: 11500, pfc: 11109, fbo: 8177 },
+  { code: '027', name: 'Propolis Forever', cc: 0.130, client: 25500, pfc: 24086, fbo: 17728 },
+  { code: '028', name: 'Forever Bright Aloès', cc: 0.031, client: 6000, pfc: 5742, fbo: 4227 },
+  { code: '034', name: 'Aloe Berry Nectar', cc: 0.100, client: 19500, pfc: 18528, fbo: 13636 },
+  { code: '036', name: 'Gelée Royale Forever', cc: 0.130, client: 25500, pfc: 24086, fbo: 17728 },
+  { code: '037', name: 'Nature-Min', cc: 0.072, client: 14000, pfc: 13339, fbo: 9827 },
+  { code: '040', name: 'Aloe First', cc: 0.079, client: 15500, pfc: 14641, fbo: 10776 },
+  { code: '048', name: 'Absorbent C', cc: 0.069, client: 13500, pfc: 12786, fbo: 9409 },
+  { code: '051', name: 'Aloe Propolis Crème', cc: 0.077, client: 15000, pfc: 14273, fbo: 10507 },
+  { code: '061', name: 'Gelée Aloès', cc: 0.059, client: 11500, pfc: 10924, fbo: 8050 },
+  { code: '063', name: 'Émulsion Visage Aloe', cc: 0.059, client: 11500, pfc: 10924, fbo: 8050 },
+  { code: '064', name: 'Émulsion Thermogène', cc: 0.059, client: 11500, pfc: 10924, fbo: 8050 },
+  { code: '065', name: 'Ail et Thym', cc: 0.072, client: 14000, pfc: 13339, fbo: 9827 },
+  { code: '067', name: 'Stick Déodorant Aloe', cc: 0.029, client: 5500, pfc: 5374, fbo: 3951 },
+  { code: '068', name: 'Fields of Green', cc: 0.051, client: 10000, pfc: 9445, fbo: 6960 },
+  { code: '072', name: 'Lycium Plus', cc: 0.120, client: 23500, pfc: 22238, fbo: 16369 },
+  { code: '075', name: 'Pack Bien-être', cc: 0.500, client: 95000, pfc: 88401, fbo: 66594 },
+  { code: '076', name: 'Pack Hygiène', cc: 0.500, client: 93000, pfc: 88401, fbo: 65228 },
+  { code: '077', name: "Cœur d'Aloès", cc: 0.100, client: 19500, pfc: 18528, fbo: 13636 },
+  { code: '188', name: 'B12 Plus', cc: 0.062, client: 12000, pfc: 11484, fbo: 8461 },
+  { code: '196', name: 'Forever Freedom', cc: 0.146, client: 28500, pfc: 27060, fbo: 19916 },
+  { code: '200', name: 'Infusion Fleur Aloès', cc: 0.070, client: 13500, pfc: 12971, fbo: 9551 },
+  { code: '205', name: 'Aloe MSM Gel', cc: 0.093, client: 18000, pfc: 17226, fbo: 12680 },
+  { code: '206', name: 'Forever Calcium', cc: 0.098, client: 19000, pfc: 18153, fbo: 13360 },
+  { code: '207', name: 'Forever Bee Honey', cc: 0.070, client: 13500, pfc: 12971, fbo: 9551 },
+  { code: '215', name: 'Forever Multi-Maca', cc: 0.107, client: 21000, pfc: 19824, fbo: 14592 },
+  { code: '264', name: 'Forever Active HA', cc: 0.136, client: 26500, pfc: 25198, fbo: 18550 },
+  { code: '284', name: 'Avocado Soap', cc: 0.027, client: 5500, pfc: 5006, fbo: 3689 },
+  { code: '289', name: 'Forever Lean', cc: 0.167, client: 32500, pfc: 30940, fbo: 22776 },
+  { code: '354', name: 'Forever Kids Multivitamines', cc: 0.060, client: 11500, pfc: 11109, fbo: 8177 },
+  { code: '355', name: 'Forever ImmuBlend', cc: 0.093, client: 18000, pfc: 17226, fbo: 12680 },
+  { code: '374', name: 'Vitolize Men', cc: 0.120, client: 23500, pfc: 22238, fbo: 16369 },
+  { code: '375', name: 'Vitolize Women', cc: 0.127, client: 25000, pfc: 23527, fbo: 17325 },
+  { code: '376', name: 'Forever Arctic Sea', cc: 0.120, client: 23500, pfc: 22238, fbo: 16369 },
+  { code: '439', name: 'Forever Daily', cc: 0.080, client: 15500, pfc: 14826, fbo: 10910 },
+  { code: '456', name: 'Vital 5 Aloe Gel', cc: 1.029, client: 200500, pfc: 190650, fbo: 140333 },
+  { code: '457', name: 'Vital 5 Berry Nectar', cc: 1.029, client: 200500, pfc: 190650, fbo: 140333 },
+  { code: '458', name: 'Vital 5 Cœur Aloès', cc: 1.029, client: 200500, pfc: 190650, fbo: 140333 },
+  { code: '459', name: 'Vital 5 Freedom', cc: 1.209, client: 236000, pfc: 224004, fbo: 164886 },
+  { code: '463', name: 'Forever Therm', cc: 0.114, client: 22000, pfc: 21127, fbo: 15548 },
+  { code: '470', name: 'Forever Lite Ultra Vanille', cc: 0.122, client: 24000, pfc: 22599, fbo: 16645 },
+  { code: '471', name: 'Forever Lite Ultra Chocolat', cc: 0.122, client: 24000, pfc: 22599, fbo: 16645 },
+  { code: '504', name: 'ARGI Enhanced Stick', cc: 0.303, client: 59000, pfc: 56067, fbo: 41319 },
+  { code: '547', name: 'Clean 9 Vanille', cc: 0.482, client: 94000, pfc: 89307, fbo: 65738 },
+  { code: '548', name: 'Clean 9 Chocolate', cc: 0.482, client: 94000, pfc: 89307, fbo: 65738 },
+  { code: '551', name: 'Forever Move USA', cc: 0.250, client: 48500, pfc: 46282, fbo: 34069 },
+  { code: '553', name: 'Infinite Advanced Skin Care', cc: 0.650, client: 126000, pfc: 119624, fbo: 88047 },
+  { code: '564', name: 'Aloe Cooling Lotion', cc: 0.060, client: 11500, pfc: 11109, fbo: 8177 },
+  { code: '609', name: 'Sonya Skin Care US', cc: 0.341, client: 66500, pfc: 63175, fbo: 46509 },
+  { code: '610', name: 'Active Pro B', cc: 0.147, client: 28500, pfc: 27237, fbo: 20058 },
+  { code: '619', name: 'Aloe Activator', cc: 0.064, client: 12500, pfc: 11859, fbo: 8723 },
+  { code: '622', name: 'Forever Focus', cc: 0.334, client: 65000, pfc: 61879, fbo: 45553 },
+  { code: '624', name: 'Forever iVision', cc: 0.140, client: 27500, pfc: 25941, fbo: 19102 },
+  { code: '633', name: 'Aloe Liquid Soap', cc: 0.075, client: 14500, pfc: 13884, fbo: 10231 },
+  { code: '634', name: 'Start Your Journey Pack', cc: 2.000, client: 292000, pfc: 277479, fbo: 204329 },
+  { code: '640', name: 'Aloe Jojoba Shampoo', cc: 0.087, client: 17000, pfc: 16100, fbo: 11866 },
+  { code: '641', name: 'Aloe Jojoba Conditioner', cc: 0.093, client: 18000, pfc: 17219, fbo: 12687 },
+  { code: '643', name: 'Alofa Women Perfume', cc: 0.134, client: 26000, pfc: 24808, fbo: 18273 },
+  { code: '644', name: 'Malosi Men Cologne', cc: 0.134, client: 26000, pfc: 24808, fbo: 18273 },
+  { code: '646', name: 'Aloe Body Wash', cc: 0.090, client: 17500, pfc: 16673, fbo: 12277 },
+  { code: '647', name: 'Aloe Body Lotion', cc: 0.091, client: 17500, pfc: 16836, fbo: 12404 },
+  { code: '653', name: 'Replenishing Skin Oil', cc: 0.121, client: 23500, pfc: 22394, fbo: 16503 },
+  { code: '656', name: 'Forever Plant Protein', cc: 0.223, client: 43500, pfc: 41269, fbo: 30409 },
+  { code: '659', name: 'DX4', cc: 0.533, client: 104000, pfc: 98745, fbo: 72690 },
+  { code: '716', name: 'Aloe Vera Gel Mini', cc: 0.360, client: 6000, pfc: 5728, fbo: 4213 },
+  { code: '721', name: 'Forever FAB', cc: 0.019, client: 4000, pfc: 3519, fbo: 2591 },
+]

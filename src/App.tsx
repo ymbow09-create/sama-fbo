@@ -1,5 +1,4 @@
-﻿
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Sun, Moon } from 'lucide-react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth } from './lib/firebase'
@@ -12,6 +11,7 @@ import Stock from './components/Stock'
 import Prospects from './components/Prospects'
 import Planning from './components/Planning'
 import SamaAI from './components/SamaAI'
+import SamaScan from './components/SamaScan'
 import Splash from './components/Splash'
 import './App.css'
 import './components/Navigation.css'
@@ -218,6 +218,7 @@ function App() {
     Planning: 'Organisez vos cours, votre travail et vos activités.',
     'Prospects & Clients': 'Gérez vos contacts, vos clients et vos relances.',
     'SAMA IA': 'Votre assistant intelligent pour apprendre et progresser.',
+    'SAMA SCAN': 'Analysez vos factures, emplois du temps, cours et documents.',
   }
 
   return (
@@ -302,13 +303,16 @@ function App() {
                 ['Planning', 'Organisez vos cours, votre travail et vos activités.'],
                 ['Prospects & Clients', 'Gérez vos contacts et vos relances commerciales.'],
                 ['SAMA IA', 'Votre assistant intelligent pour apprendre et progresser.'],
+                ['SAMA SCAN', 'Scannez et analysez vos factures, cours et documents.'],
               ] as [PageName, string][]).map(([page, description], index) => (
                 <button
                   className="quick-card"
                   key={page}
                   onClick={() => navigateToPage(page)}
                 >
-                  <span className="quick-number">0{index + 1}</span>
+                  <span className="quick-number">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                   <h3>{page}</h3>
                   <p>{description}</p>
                 </button>
@@ -325,6 +329,8 @@ function App() {
           <Planning />
         ) : activePage === 'SAMA IA' ? (
           <SamaAI />
+        ) : activePage === 'SAMA SCAN' ? (
+          <SamaScan />
         ) : (
           <section className="module-page">
             <span className="eyebrow">ESPACE DE TRAVAIL</span>
@@ -350,5 +356,3 @@ function App() {
 }
 
 export default App
-
-

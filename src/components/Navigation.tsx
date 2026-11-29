@@ -1,5 +1,4 @@
-﻿
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import SamaLogo from './SamaLogo'
 import {
   Home,
@@ -8,6 +7,7 @@ import {
   CalendarDays,
   Users,
   BrainCircuit,
+  ScanLine,
   Menu,
   X,
 } from 'lucide-react'
@@ -19,6 +19,7 @@ export type PageName =
   | 'Planning'
   | 'Prospects & Clients'
   | 'SAMA IA'
+  | 'SAMA SCAN'
 
 type NavigationProps = {
   activePage: PageName
@@ -32,6 +33,7 @@ const menuItems = [
   { name: 'Planning' as PageName, icon: CalendarDays },
   { name: 'Prospects & Clients' as PageName, icon: Users },
   { name: 'SAMA IA' as PageName, icon: BrainCircuit },
+  { name: 'SAMA SCAN' as PageName, icon: ScanLine },
 ]
 
 const mobileMainItems = menuItems.slice(0, 3)
@@ -131,7 +133,11 @@ function Navigation({ activePage, onNavigate }: NavigationProps) {
                   onClick={() => handleNavigate(item.name)}
                 >
                   <Icon size={19} />
-                  <span>{item.name === 'Prospects & Clients' ? 'Contacts' : item.name}</span>
+                  <span>
+                    {item.name === 'Prospects & Clients'
+                      ? 'Contacts'
+                      : item.name}
+                  </span>
                 </button>
               )
             })}

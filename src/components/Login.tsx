@@ -1,4 +1,4 @@
-﻿
+
 import { useState, type FormEvent } from 'react'
 import {
   createUserWithEmailAndPassword,
@@ -23,6 +23,7 @@ import {
 import './Login.css'
 import SamaLogo from './SamaLogo'
 import { auth, googleProvider } from '../lib/firebase'
+import { ensureUserProfile } from '../lib/userProfile'
 
 type LoginProps = {
   onLogin: (identifier: string) => void
@@ -78,6 +79,8 @@ function Login({ onLogin }: LoginProps) {
   )
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [fullName, setFullName] = useState('')
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(
     () => Boolean(localStorage.getItem('sama-fbo-remembered-user')),
@@ -116,6 +119,16 @@ function Login({ onLogin }: LoginProps) {
 
     if (!cleanEmail) {
       setError('Veuillez saisir votre adresse e-mail.')
+      return
+    }
+
+    if (mode === 'register' && fullName.trim().length < 2) {
+      setError('Veuillez saisir votre nom complet.')
+      return
+    }
+
+    if (mode === 'register' && !acceptedTerms) {
+      setError('Veuillez accepter les conditions d’utilisation.')
       return
     }
 
@@ -158,8 +171,20 @@ function Login({ onLogin }: LoginProps) {
         ? await createUserWithEmailAndPassword(auth, cleanEmail, password)
         : await signInWithEmailAndPassword(auth, cleanEmail, password)
 
+      let displayName = result.user.displayName || result.user.email || result.user.uid
+
+      try {
+        displayName = await ensureUserProfile(
+          result.user,
+          mode === 'register' ? fullName : undefined,
+        )
+      } catch (profileError) {
+        console.error('Erreur de création du profil :', profileError)
+        setNotice('Votre compte est créé. Le profil sera synchronisé ultérieurement.')
+      }
+
       saveRememberedEmail(cleanEmail)
-      onLogin(result.user.email || result.user.uid)
+      onLogin(displayName || result.user.email || result.user.uid)
     } catch (err) {
       setError(getAuthError(err))
     } finally {
@@ -177,8 +202,17 @@ function Login({ onLogin }: LoginProps) {
     try {
       await preparePersistence()
       const result = await signInWithPopup(auth, googleProvider)
-      const userIdentifier = result.user.email || result.user.uid
-      saveRememberedEmail(userIdentifier)
+      let displayName = result.user.displayName || result.user.email || result.user.uid
+
+      try {
+        displayName = await ensureUserProfile(result.user)
+      } catch (profileError) {
+        console.error('Erreur de création du profil Google :', profileError)
+        setNotice('Connexion réussie. Le profil sera synchronisé ultérieurement.')
+      }
+
+      const userIdentifier = displayName || result.user.email || result.user.uid
+      saveRememberedEmail(result.user.email || result.user.uid)
       onLogin(userIdentifier)
     } catch (err) {
       setError(getAuthError(err))
@@ -199,6 +233,8 @@ function Login({ onLogin }: LoginProps) {
     setNotice('')
     setPassword('')
     setConfirmPassword('')
+    setFullName('')
+    setAcceptedTerms(false)
   }
 
   function handleFacebookLogin() {
@@ -431,6 +467,26 @@ function Login({ onLogin }: LoginProps) {
         )}
 
         <form onSubmit={handleSubmit} noValidate>
+          {mode === 'register' && (
+            <div className="login-field-group">
+              <label htmlFor="login-full-name">Nom complet</label>
+              <div className="login-input-wrap">
+                <input
+                  id="login-full-name"
+                  type="text"
+                  placeholder="Prénom et nom"
+                  value={fullName}
+                  onChange={(event) => {
+                    setFullName(event.target.value)
+                    setError('')
+                  }}
+                  autoComplete="name"
+                  required
+                />
+              </div>
+            </div>
+          )}
+
           <div className="login-field-group">
             <label htmlFor="login-email">Adresse e-mail</label>
             <div className="login-input-wrap">
@@ -519,6 +575,28 @@ function Login({ onLogin }: LoginProps) {
                 Mot de passe oublié ?
               </button>
             </div>
+          )}
+
+          {mode === 'register' && (
+            <label style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '10px',
+              margin: '16px 0',
+              fontSize: '13px',
+              lineHeight: 1.5,
+              color: 'var(--login-muted, #a8b6ad)',
+              cursor: 'pointer',
+            }}>
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(event) => setAcceptedTerms(event.target.checked)}
+                required
+                style={{ marginTop: '3px', accentColor: '#239b67' }}
+              />
+              <span>J’accepte les conditions d’utilisation et la politique de confidentialité de SAMA FBO.</span>
+            </label>
           )}
 
           {error && <p className="login-error" role="alert">{error}</p>}
