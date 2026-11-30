@@ -461,3 +461,93 @@
     width: 100%;
   }
 }
+
+/* FINITION VISUELLE — PROSPECTS SAMA FBO */
+
+.prospect-stat,
+.prospects-panel {
+  border: 1px solid rgba(214, 173, 85, 0.34);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.prospect-stat:hover,
+.prospects-panel:hover {
+  border-color: rgba(52, 211, 153, 0.52);
+}
+
+.prospects-form input,
+.prospects-form select,
+.prospects-form textarea,
+.prospect-edit-label input,
+.prospect-edit-label select,
+.prospect-edit-label textarea,
+.prospects-filters select,
+.prospects-search {
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+.prospects-form input:focus,
+.prospects-form select:focus,
+.prospects-form textarea:focus,
+.prospect-edit-label input:focus,
+.prospect-edit-label select:focus,
+.prospect-edit-label textarea:focus,
+.prospects-filters select:focus {
+  border-color: #d6ad55;
+  box-shadow: 0 0 0 3px rgba(214, 173, 85, 0.12);
+}
+
+.prospects-list {
+  overflow: hidden;
+  border: 1px solid rgba(214, 173, 85, 0.30);
+  border-radius: 12px;
+}
+
+.prospect-contact {
+  border-bottom: 1px solid rgba(214, 173, 85, 0.22);
+}
+
+.prospect-contact:hover {
+  background: rgba(52, 211, 153, 0.09);
+}
+
+.prospect-avatar {
+  border-color: rgba(214, 173, 85, 0.38);
+}
+
+.prospect-details-grid div {
+  border: 1px solid rgba(214, 173, 85, 0.28);
+}
+
+.prospect-status {
+  border: 1px solid rgba(52, 211, 153, 0.28);
+}
+
+.prospect-delete {
+  border-color: rgba(239, 68, 68, 0.48);
+}
+
+.prospects-cancel,
+.prospects-close {
+  border-color: rgba(214, 173, 85, 0.32);
+}
+
+@media (max-width: 600px) {
+  .prospects-list {
+    border-radius: 10px;
+  }
+
+  .prospect-contact {
+    padding: 14px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prospects-page *,
+  .prospects-page *::before,
+  .prospects-page *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+

@@ -488,26 +488,7 @@ footer {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .welcome,
-  .welcome h1,
-  .stat-card,
-  .quick-card,
-  .section-heading,
-  .module-page {
-    animation: none !important;
-  }
 
-  .stat-card:hover,
-  .quick-card:hover {
-    transform: none;
-  }
-
-  .stat-card::before,
-  .quick-card::before {
-    animation: none !important;
-  }
-}
 
 /* =========================================
    EN-TETE RESPONSIVE - IPHONE ET ANDROID

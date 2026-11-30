@@ -191,3 +191,64 @@
     gap: 8px;
   }
 }
+
+/* FINITION VISUELLE — SAMA IA */
+
+.sama-ai-chat {
+  border: 1px solid rgba(214, 173, 85, 0.42);
+  box-shadow:
+    0 15px 45px rgba(0, 0, 0, 0.24),
+    0 0 22px rgba(16, 185, 129, 0.05);
+}
+
+.sama-ai-avatar {
+  border-color: rgba(214, 173, 85, 0.34);
+}
+
+.sama-ai-bubble {
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.12);
+}
+
+.sama-ai-message.user .sama-ai-bubble {
+  border-color: rgba(214, 173, 85, 0.42);
+}
+
+.sama-ai-input-area {
+  border-top: 1px solid rgba(214, 173, 85, 0.34);
+}
+
+.sama-ai-input-area input {
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.sama-ai-input-area input:focus {
+  border-color: #d6ad55;
+  box-shadow: 0 0 0 3px rgba(214, 173, 85, 0.12);
+}
+
+.sama-ai-input-area button {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 14px rgba(214, 173, 85, 0.12);
+}
+
+@media (max-width: 600px) {
+  .sama-ai-chat {
+    border-radius: 14px;
+  }
+
+  .sama-ai-input-area input {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sama-ai-page *,
+  .sama-ai-page *::before,
+  .sama-ai-page *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+

@@ -65,3 +65,102 @@
   .invoice-print-area footer{margin-top:55px;padding-top:15px;border-top:1px solid #bbb;text-align:center;color:#444}
 }
 @media(prefers-reduced-motion:reduce){.accounting-page,.accounting-stat,.accounting-panel{animation:none!important;transition:none!important}}
+
+/* FINITION VISUELLE — COMPTABILITÉ SAMA FBO */
+
+/* Cartes et panneaux */
+.accounting-stat,
+.accounting-panel {
+  border: 1px solid rgba(214,173,85,.34);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.025),
+    0 10px 28px rgba(0,0,0,.22);
+}
+
+.accounting-stat:hover,
+.accounting-panel:hover {
+  border-color: rgba(52,211,153,.62);
+}
+
+/* Formulaires */
+.accounting-form input,
+.accounting-form select {
+  border: 1px solid rgba(52,211,153,.40);
+}
+
+.accounting-form input:hover,
+.accounting-form select:hover {
+  border-color: rgba(214,173,85,.65);
+}
+
+.accounting-form input:focus,
+.accounting-form select:focus {
+  border-color: #34D399;
+}
+
+/* Historique des opérations */
+.accounting-table-wrap {
+  border: 1px solid rgba(214,173,85,.30);
+  border-radius: 12px;
+}
+
+.accounting-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.accounting-table th {
+  background: rgba(16,185,129,.10);
+  border-bottom: 2px solid rgba(214,173,85,.40);
+  border-right: 1px solid rgba(214,173,85,.14);
+}
+
+.accounting-table td {
+  border-top: 1px solid rgba(214,173,85,.22);
+  border-right: 1px solid rgba(214,173,85,.12);
+}
+
+.accounting-table th:last-child,
+.accounting-table td:last-child {
+  border-right: 0;
+}
+
+.accounting-table tbody tr:hover td {
+  background: rgba(16,185,129,.055);
+}
+
+/* Listes et détails */
+.accounting-list-row {
+  border-bottom: 1px solid rgba(214,173,85,.24);
+}
+
+.invoice-detail > div {
+  border: 1px solid rgba(52,211,153,.38);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.025);
+}
+
+.payment-form {
+  border-top: 1px solid rgba(214,173,85,.38);
+}
+
+.accounting-empty {
+  border-color: rgba(52,211,153,.42);
+}
+
+.sale-preview {
+  border-color: rgba(214,173,85,.40);
+}
+
+/* Impression */
+@media print {
+  .invoice-print-area th,
+  .invoice-print-area td {
+    border: 1px solid #aebeb4 !important;
+  }
+
+  .invoice-print-area th {
+    background: #edf4ef !important;
+    color: #111 !important;
+  }
+}
+

@@ -305,3 +305,91 @@
     transition: none;
   }
 }
+
+/* FINITION VISUELLE — STOCK SAMA FBO */
+
+/* Cartes et panneaux */
+.stock-stat-card,
+.stock-panel {
+  border: 1px solid rgba(214,173,85,.34);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.025),
+    0 10px 28px rgba(0,0,0,.20);
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+.stock-stat-card:hover,
+.stock-panel:hover {
+  border-color: rgba(52,211,153,.58);
+  box-shadow: 0 12px 30px rgba(0,0,0,.24);
+}
+
+/* Formulaires */
+.stock-form input,
+.stock-form select {
+  border: 1px solid rgba(52,211,153,.38);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.stock-form input:hover,
+.stock-form select:hover {
+  border-color: rgba(214,173,85,.62);
+}
+
+.stock-form input:focus,
+.stock-form select:focus {
+  border-color: #34d399;
+  box-shadow: 0 0 0 3px rgba(52,211,153,.14);
+}
+
+/* Tableau d'inventaire et historique */
+.stock-table-wrapper {
+  border: 1px solid rgba(214,173,85,.30);
+  border-radius: 12px;
+}
+
+.stock-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.stock-table th {
+  background: rgba(16,185,129,.10);
+  color: #b9d8c8;
+  border-bottom: 2px solid rgba(214,173,85,.42);
+  border-right: 1px solid rgba(214,173,85,.15);
+}
+
+.stock-table td {
+  border-bottom: 1px solid rgba(214,173,85,.23);
+  border-right: 1px solid rgba(214,173,85,.12);
+}
+
+.stock-table th:last-child,
+.stock-table td:last-child {
+  border-right: 0;
+}
+
+.stock-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.stock-table tbody tr:hover td {
+  background: rgba(16,185,129,.055);
+}
+
+/* Historique des mouvements */
+.stock-movement {
+  border-bottom: 1px solid rgba(214,173,85,.24);
+}
+
+/* Accessibilité */
+@media (prefers-reduced-motion: reduce) {
+  .stock-stat-card,
+  .stock-panel,
+  .stock-form input,
+  .stock-form select {
+    transition: none !important;
+  }
+}
+
