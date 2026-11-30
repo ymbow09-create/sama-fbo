@@ -1,4 +1,3 @@
-
 import {
   collection,
   doc,
@@ -10,6 +9,7 @@ const collections: Record<string, string> = {
   'sama-fbo-products': 'products',
   'sama-fbo-sales': 'sales',
   'sama-fbo-expenses': 'expenses',
+  'sama-fbo-invoices': 'invoices',
   'sama-fbo-stock-movements': 'stockMovements',
   'sama-fbo-planning': 'planning',
   'sama-fbo-contacts': 'contacts',
@@ -26,15 +26,9 @@ export async function saveCollectionToCloud(
   const collectionName = collections[storageKey]
 
   if (!user || !collectionName) return
-
   if (expectedUid && user.uid !== expectedUid) return
 
-  const cloudCollection = collection(
-    db,
-    'users',
-    user.uid,
-    collectionName,
-  )
+  const cloudCollection = collection(db, 'users', user.uid, collectionName)
 
   for (let start = 0; start < items.length; start += 450) {
     if (auth.currentUser?.uid !== user.uid) return
@@ -44,11 +38,7 @@ export async function saveCollectionToCloud(
 
     for (const item of group) {
       if (!item.id) continue
-
-      batch.set(
-        doc(cloudCollection, item.id),
-        item,
-      )
+      batch.set(doc(cloudCollection, item.id), item)
     }
 
     await batch.commit()
@@ -60,21 +50,17 @@ export function scheduleCloudSave(
   items: { id: string }[],
 ): void {
   const user = auth.currentUser
-
   if (!user || !collections[storageKey]) return
 
   const uid = user.uid
   const key = `${uid}:${storageKey}`
   const version = (pending.get(key) || 0) + 1
-
   pending.set(key, version)
-
   const itemsToSave = items.map((item) => ({ ...item }))
 
   window.setTimeout(async () => {
     if (pending.get(key) !== version) return
     if (auth.currentUser?.uid !== uid) return
-
     try {
       await saveCollectionToCloud(storageKey, itemsToSave, uid)
     } catch (error) {
