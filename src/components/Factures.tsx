@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Search, Printer, X, CheckCircle2, ReceiptText } from 'lucide-react'
 import { scheduleCloudSave } from '../lib/cloudSync'
+import InvoiceReceipt from './InvoiceReceipt'
 import './Factures.css'
 
 type Payment = { id: string; date: string; amount: number; method: string }
@@ -88,6 +89,7 @@ function Factures() {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<'Toutes' | 'Payée' | 'Impayée' | 'Partiellement payée'>('Toutes')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [receiptOpen, setReceiptOpen] = useState(false)
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState('Espèces')
   const [message, setMessage] = useState('')
@@ -166,7 +168,7 @@ function Factures() {
       </section>
 
       {selected && <section className="invoices-panel invoice-selected-panel">
-        <div className="invoices-toolbar"><div><span className="eyebrow">APERÇU DU DOCUMENT</span><h2>{selected.number}</h2><p>{selected.client} · {formatDate(selected.date)}</p></div><div className="invoice-detail-actions"><button type="button" onClick={printSelected}><Printer size={17} /> Imprimer / PDF</button><button type="button" className="invoice-close" onClick={() => setSelectedId(null)} aria-label="Fermer les détails"><X size={18} /></button></div></div>
+        <div className="invoices-toolbar"><div><span className="eyebrow">APERÇU DU DOCUMENT</span><h2>{selected.number}</h2><p>{selected.client} · {formatDate(selected.date)}</p></div><div className="invoice-detail-actions"><button type="button" onClick={() => setReceiptOpen(true)}>Voir le reçu animé</button><button type="button" onClick={printSelected}><Printer size={17} /> Imprimer / PDF</button><button type="button" className="invoice-close" onClick={() => setSelectedId(null)} aria-label="Fermer les détails"><X size={18} /></button></div></div>
         <div className="invoice-paper-wrap">
           <article className="invoice-paper">
             <header className="invoice-paper-header">
@@ -190,6 +192,7 @@ function Factures() {
         <div className="invoice-payments"><h3>Historique des règlements</h3>{selected.payments.length === 0 ? <p className="invoice-muted">Aucun règlement enregistré pour cette facture.</p> : selected.payments.map((payment) => <div className="invoice-payment-row" key={payment.id}><div><strong>{money(payment.amount)}</strong><span>{formatDate(payment.date)} · {payment.method}</span></div><CheckCircle2 size={18} /></div>)}</div>
         {dueAmount(selected) > 0 && <form className="invoice-payment-form" onSubmit={addPayment}><h3>Enregistrer un règlement</h3><label htmlFor="invoice-payment-amount">Montant reçu (FCFA)</label><input id="invoice-payment-amount" type="number" min="1" max={dueAmount(selected)} step="1" value={amount} onChange={(event) => setAmount(event.target.value)} required /><label htmlFor="invoice-payment-method">Mode de paiement</label><select id="invoice-payment-method" value={method} onChange={(event) => setMethod(event.target.value)}><option>Espèces</option><option>Wave</option><option>Orange Money</option><option>Virement bancaire</option><option>Autre</option></select><button type="submit">Enregistrer le règlement</button></form>}
       </section>}
+      {receiptOpen && selected && <InvoiceReceipt invoice={selected} seller={seller} onClose={() => setReceiptOpen(false)} />}
     </section>
   )
 }

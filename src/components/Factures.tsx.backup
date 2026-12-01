@@ -1,0 +1,126 @@
+﻿import { useMemo, useState, type FormEvent } from 'react'
+import { Search, Printer, X, CheckCircle2, ReceiptText } from 'lucide-react'
+import { scheduleCloudSave } from '../lib/cloudSync'
+import './Factures.css'
+
+type Payment = { id: string; date: string; amount: number; method: string }
+type Invoice = {
+  id: string; number: string; date: string; client: string; productName: string
+  quantity: number; unitPrice: number; total: number; ccTotal: number; saleId: string
+  payments: Payment[]
+}
+type Seller = { name: string; phone: string; address: string; email: string }
+
+const INVOICES_KEY = 'sama-fbo-invoices'
+const SELLER_KEY = 'sama-fbo-invoice-seller'
+
+function readInvoices(): Invoice[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(INVOICES_KEY) || '[]')
+    return Array.isArray(value) ? value.map((invoice) => ({ ...invoice, payments: Array.isArray(invoice.payments) ? invoice.payments : [] })) : []
+  } catch { return [] }
+}
+function readSeller(): Seller {
+  try {
+    const value = JSON.parse(localStorage.getItem(SELLER_KEY) || '{}')
+    return { name: value.name || 'SAMA FBO', phone: value.phone || '', address: value.address || '', email: value.email || '' }
+  } catch { return { name: 'SAMA FBO', phone: '', address: '', email: '' } }
+}
+function money(value: number) { return `${new Intl.NumberFormat('fr-FR').format(value || 0)} FCFA` }
+function today() {
+  const date = new Date(); const offset = date.getTimezoneOffset()
+  return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 10)
+}
+function makeId() { return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}` }
+function paidAmount(invoice: Invoice) { return invoice.payments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0) }
+function dueAmount(invoice: Invoice) { return Math.max(0, invoice.total - paidAmount(invoice)) }
+function status(invoice: Invoice) { const paid = paidAmount(invoice); return paid >= invoice.total ? 'PayÃ©e' : paid > 0 ? 'Partiellement payÃ©e' : 'ImpayÃ©e' }
+
+function Factures() {
+  const [invoices, setInvoices] = useState<Invoice[]>(readInvoices)
+  const [seller] = useState<Seller>(readSeller)
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState<'Toutes' | 'PayÃ©e' | 'ImpayÃ©e' | 'Partiellement payÃ©e'>('Toutes')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [amount, setAmount] = useState('')
+  const [method, setMethod] = useState('EspÃ¨ces')
+  const [message, setMessage] = useState('')
+  const selected = invoices.find((invoice) => invoice.id === selectedId) || null
+
+  const filtered = useMemo(() => invoices.filter((invoice) => {
+    const matchesSearch = `${invoice.number} ${invoice.client} ${invoice.productName}`.toLocaleLowerCase('fr').includes(search.toLocaleLowerCase('fr').trim())
+    return matchesSearch && (filter === 'Toutes' || status(invoice) === filter)
+  }).sort((a, b) => b.date.localeCompare(a.date)), [invoices, search, filter])
+
+  function updateInvoices(next: Invoice[]) {
+    setInvoices(next)
+    localStorage.setItem(INVOICES_KEY, JSON.stringify(next))
+    scheduleCloudSave(INVOICES_KEY, next)
+  }
+
+  function addPayment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!selected) return
+    const value = Number(amount)
+    const due = dueAmount(selected)
+    if (!Number.isFinite(value) || value <= 0 || value > due) {
+      setMessage(`Montant invalide. Le reste Ã  payer est de ${money(due)}.`)
+      return
+    }
+    const payment: Payment = { id: makeId(), date: today(), amount: value, method }
+    updateInvoices(invoices.map((invoice) => invoice.id === selected.id ? { ...invoice, payments: [...invoice.payments, payment] } : invoice))
+    setAmount('')
+    setMessage(`RÃ¨glement de ${money(value)} enregistrÃ©.`)
+  }
+
+  function printSelected() {
+    if (!selected) return
+    window.print()
+  }
+
+  return (
+    <section className="invoices-page">
+      <header className="invoices-heading">
+        <div><span className="eyebrow">GESTION COMMERCIALE</span><h1>Factures</h1><p>Consulte tes factures, suis les rÃ¨glements et retrouve les montants encore dus.</p></div>
+        <div className="invoices-heading-icon"><ReceiptText size={28} /></div>
+      </header>
+
+      {message && <div className="invoices-message" role="status">{message}<button type="button" onClick={() => setMessage('')} aria-label="Fermer"><X size={17} /></button></div>}
+
+      <div className="invoices-summary">
+        <article><span>Total des factures</span><strong>{invoices.length}</strong></article>
+        <article><span>Montant facturÃ©</span><strong>{money(invoices.reduce((sum, invoice) => sum + invoice.total, 0))}</strong></article>
+        <article><span>Montant encaissÃ©</span><strong>{money(invoices.reduce((sum, invoice) => sum + paidAmount(invoice), 0))}</strong></article>
+        <article><span>Reste Ã  encaisser</span><strong>{money(invoices.reduce((sum, invoice) => sum + dueAmount(invoice), 0))}</strong></article>
+      </div>
+
+      <section className="invoices-panel">
+        <div className="invoices-toolbar">
+          <div><span className="eyebrow">REGISTRE</span><h2>Toutes les factures</h2><p>{filtered.length} rÃ©sultat(s)</p></div>
+          <div className="invoice-search"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un numÃ©ro, un client..." aria-label="Rechercher une facture" /></div>
+        </div>
+        <div className="invoice-filters" aria-label="Filtrer les factures">
+          {(['Toutes', 'PayÃ©e', 'Partiellement payÃ©e', 'ImpayÃ©e'] as const).map((value) => <button type="button" key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}
+        </div>
+        {filtered.length === 0 ? <div className="invoices-empty"><ReceiptText size={30} /><strong>{invoices.length ? 'Aucun rÃ©sultat' : 'Aucune facture enregistrÃ©e'}</strong><p>{invoices.length ? 'Modifie ta recherche ou ton filtre.' : 'Les factures crÃ©Ã©es depuis ComptabilitÃ© & CC apparaÃ®tront automatiquement ici.'}</p></div> : (
+          <div className="invoices-table-wrap"><table className="invoices-table"><thead><tr><th>NumÃ©ro</th><th>Date</th><th>Client</th><th>Total</th><th>Reste dÃ»</th><th>Statut</th><th></th></tr></thead><tbody>
+            {filtered.map((invoice) => <tr key={invoice.id}><td className="invoice-number-cell">{invoice.number}</td><td>{invoice.date}</td><td>{invoice.client}</td><td>{money(invoice.total)}</td><td>{money(dueAmount(invoice))}</td><td><span className={`invoice-pill ${status(invoice) === 'PayÃ©e' ? 'is-paid' : status(invoice) === 'ImpayÃ©e' ? 'is-unpaid' : 'is-partial'}`}>{status(invoice)}</span></td><td><button className="invoice-detail-button" type="button" onClick={() => { setSelectedId(invoice.id); setAmount(''); setMessage('') }}>Voir dÃ©tails</button></td></tr>)}
+          </tbody></table></div>
+        )}
+      </section>
+
+      {selected && <section className="invoices-panel invoice-selected-panel">
+        <div className="invoices-toolbar"><div><span className="eyebrow">FICHE DE FACTURATION</span><h2>{selected.number}</h2><p>{selected.client} Â· {selected.date}</p></div><div className="invoice-detail-actions"><button type="button" onClick={printSelected}><Printer size={17} /> Imprimer / PDF</button><button type="button" className="invoice-close" onClick={() => setSelectedId(null)} aria-label="Fermer les dÃ©tails"><X size={18} /></button></div></div>
+        <div className="invoice-product-line"><div><span>Produit</span><strong>{selected.productName}</strong></div><div><span>QuantitÃ©</span><strong>{selected.quantity}</strong></div><div><span>Prix unitaire</span><strong>{money(selected.unitPrice)}</strong></div><div><span>Total</span><strong>{money(selected.total)}</strong></div></div>
+        <div className="invoice-payment-stats"><article><span>Total facturÃ©</span><strong>{money(selected.total)}</strong></article><article><span>DÃ©jÃ  rÃ©glÃ©</span><strong>{money(paidAmount(selected))}</strong></article><article><span>Reste Ã  payer</span><strong>{money(dueAmount(selected))}</strong></article></div>
+        <div className="invoice-payments"><h3>Historique des rÃ¨glements</h3>{selected.payments.length === 0 ? <p className="invoice-muted">Aucun rÃ¨glement enregistrÃ© pour cette facture.</p> : selected.payments.map((payment) => <div className="invoice-payment-row" key={payment.id}><div><strong>{money(payment.amount)}</strong><span>{payment.date} Â· {payment.method}</span></div><CheckCircle2 size={18} /></div>)}</div>
+        {dueAmount(selected) > 0 && <form className="invoice-payment-form" onSubmit={addPayment}><h3>Enregistrer un rÃ¨glement</h3><label htmlFor="invoice-payment-amount">Montant reÃ§u (FCFA)</label><input id="invoice-payment-amount" type="number" min="1" max={dueAmount(selected)} step="1" value={amount} onChange={(event) => setAmount(event.target.value)} required /><label htmlFor="invoice-payment-method">Mode de paiement</label><select id="invoice-payment-method" value={method} onChange={(event) => setMethod(event.target.value)}><option>EspÃ¨ces</option><option>Wave</option><option>Orange Money</option><option>Virement bancaire</option><option>Autre</option></select><button type="submit">Enregistrer le rÃ¨glement</button></form>}
+      </section>}
+
+      {selected && <div className="invoice-print-area"><header><div><h1>{seller.name || 'SAMA FBO'}</h1>{seller.address && <p>{seller.address}</p>}{seller.phone && <p>TÃ©l. : {seller.phone}</p>}{seller.email && <p>{seller.email}</p>}</div><div><h2>FACTURE</h2><strong>{selected.number}</strong><p>Date : {selected.date}</p></div></header><hr /><p><strong>FacturÃ© Ã  :</strong> {selected.client}</p><table><thead><tr><th>DÃ©signation</th><th>QuantitÃ©</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody><tr><td>{selected.productName}</td><td>{selected.quantity}</td><td>{money(selected.unitPrice)}</td><td>{money(selected.total)}</td></tr></tbody></table><div className="invoice-print-total"><p>Total : <strong>{money(selected.total)}</strong></p><p>DÃ©jÃ  rÃ©glÃ© : <strong>{money(paidAmount(selected))}</strong></p><p>Reste Ã  payer : <strong>{money(dueAmount(selected))}</strong></p></div><p>Statut : {status(selected)}</p><footer>Merci pour votre confiance.</footer></div>}
+    </section>
+  )
+}
+
+export default Factures
+

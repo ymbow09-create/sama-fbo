@@ -1,0 +1,17 @@
+warning: in the working copy of 'src/App.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Accounting.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Login.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Login.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Navigation.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Navigation.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Prospects.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/SamaAI.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/SamaScan.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Stock.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/sync.ts', LF will be replaced by CRLF the next time Git touches it
+src/components/Accounting.css:166: new blank line at EOF.
+src/components/Prospects.css:553: new blank line at EOF.
+src/components/SamaAI.css:254: new blank line at EOF.
+src/components/SamaScan.css:261: new blank line at EOF.
+src/components/Stock.css:395: new blank line at EOF.

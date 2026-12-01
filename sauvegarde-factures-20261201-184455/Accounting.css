@@ -1,0 +1,166 @@
+.accounting-page{padding:48px 0 20px;animation:dashboard-appear .7s cubic-bezier(.22,1,.36,1) both}
+.accounting-heading{margin-bottom:30px}.accounting-heading h1{margin:12px 0;color:#FDE68A;font-size:clamp(30px,4vw,43px);text-shadow:0 0 22px rgba(245,158,11,.18)}
+.accounting-heading p,.accounting-panel-title p{color:var(--muted);line-height:1.7}
+.accounting-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:25px}
+.accounting-stat,.accounting-panel{border:1px solid rgba(52,211,153,.22);border-radius:17px;background:linear-gradient(145deg,#111f17,#08130f);box-shadow:0 8px 25px rgba(0,0,0,.2)}
+.accounting-stat{display:flex;flex-direction:column;gap:13px;padding:20px;transition:.35s ease}
+.accounting-stat:hover,.accounting-panel:hover{border-color:rgba(52,211,153,.5);box-shadow:0 0 25px rgba(16,185,129,.1)}
+.accounting-stat span{color:var(--muted);font-size:12px;line-height:1.5}.accounting-stat strong{color:#FDE68A;font-size:clamp(18px,2vw,25px);overflow-wrap:anywhere}.accounting-stat .negative-value{color:#FCA5A5}
+.accounting-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.accounting-panel{min-width:0;padding:23px}.accounting-panel-title{margin-bottom:22px}.accounting-panel-title h2{margin:9px 0;color:#FDE68A;font-size:21px}.accounting-panel-title p{margin:0;font-size:13px}
+.accounting-form{display:flex;flex-direction:column;gap:10px}.accounting-form label{margin-top:7px;color:#C5D3CA;font-size:12px;font-weight:600}
+.accounting-form input,.accounting-form select{width:100%;min-width:0;min-height:44px;padding:11px 13px;border:1px solid rgba(52,211,153,.22);border-radius:10px;outline:none;color:#F4F7F4;background:#07110C;transition:border-color .25s ease,box-shadow .25s ease}
+.accounting-form input:focus,.accounting-form select:focus{border-color:#34D399;box-shadow:0 0 0 3px rgba(16,185,129,.13),0 0 18px rgba(16,185,129,.12)}
+.accounting-form select option{color:#F4F7F4;background:#08130F}
+.accounting-primary,.accounting-secondary{min-height:45px;margin-top:12px;padding:11px 16px;border-radius:10px;font-weight:700;transition:.3s ease}
+.accounting-primary{border:1px solid #F59E0B;color:#08130F;background:linear-gradient(110deg,#FDE68A,#D6AD55,#F59E0B);box-shadow:0 5px 20px rgba(245,158,11,.12)}
+.accounting-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 25px rgba(245,158,11,.25);filter:brightness(1.08)}
+.accounting-primary:disabled{cursor:not-allowed;opacity:.45}
+.accounting-secondary{border:1px solid rgba(52,211,153,.35);color:#6EE7B7;background:rgba(16,185,129,.08)}
+.accounting-message{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;padding:13px 16px;border:1px solid rgba(52,211,153,.35);border-radius:11px;color:#A7F3D0;background:rgba(16,185,129,.09);font-size:13px}
+.accounting-message button,.accounting-row-actions button,.accounting-table button{border:0;color:#6EE7B7;background:transparent;font-size:12px;font-weight:700;cursor:pointer}
+.accounting-list{margin-top:27px}.accounting-list h3,.accounting-panel h3{margin-bottom:13px;color:#FDE68A;font-size:15px}
+.accounting-list-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.accounting-list-row>div:first-child{min-width:0}.accounting-list-row strong{display:block;color:#F4F7F4;font-size:13px;overflow-wrap:anywhere}
+.accounting-list-row span{display:block;margin-top:5px;color:var(--muted);font-size:11px}
+.accounting-row-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px}
+.accounting-row-actions button:hover,.accounting-message button:hover,.accounting-table button:hover{color:#FDE68A}
+.accounting-row-actions .danger-action,.accounting-table .danger-action{color:#FCA5A5}
+.accounting-empty{padding:15px;border:1px dashed rgba(52,211,153,.2);border-radius:10px;color:var(--muted);font-size:13px;line-height:1.6}
+.sale-preview{display:flex;flex-direction:column;gap:10px;margin-top:10px;padding:15px;border:1px solid rgba(245,158,11,.25);border-radius:11px;background:rgba(245,158,11,.06);color:var(--muted);font-size:13px}
+.sale-preview strong{color:#FDE68A}.accounting-history{grid-column:1/-1}.accounting-table-wrap{width:100%;overflow-x:auto}
+.accounting-table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}
+.accounting-table th{padding:12px 10px;color:#6EE7B7;font-weight:700;white-space:nowrap}
+.accounting-table td{padding:13px 10px;border-top:1px solid rgba(255,255,255,.07);color:#E5EEE8;white-space:nowrap}
+.accounting-table td small{display:block;margin-top:4px;color:var(--muted)}
+.invoice-status{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.invoice-status.paid{color:#6EE7B7;background:rgba(16,185,129,.13)}.invoice-status.partial{color:#FDE68A;background:rgba(245,158,11,.13)}.invoice-status.unpaid{color:#FCA5A5;background:rgba(239,68,68,.12)}
+.invoice-actions-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}.invoice-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 24px}
+.invoice-detail>div{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid rgba(52,211,153,.18);border-radius:11px;background:rgba(16,185,129,.05)}
+.invoice-detail span{color:var(--muted);font-size:11px}.invoice-detail strong{color:#FDE68A;font-size:16px;overflow-wrap:anywhere}
+.payment-form{max-width:440px;margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)}
+.accounting-note{margin-top:14px;color:var(--muted);font-size:11px;line-height:1.6}
+.invoice-print-area{display:none}
+@media(max-width:950px){.accounting-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.accounting-page{padding-top:35px;padding-bottom:30px}.accounting-grid{grid-template-columns:1fr}.accounting-history{grid-column:auto}.accounting-panel{padding:17px}.accounting-stats{gap:10px}.accounting-stat{padding:14px}.accounting-stat strong{font-size:18px}.accounting-list-row{align-items:flex-start}.accounting-row-actions{flex-direction:column;align-items:flex-end}.invoice-actions-heading{flex-direction:column}.invoice-detail{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4;margin:16mm}
+  body *{visibility:hidden!important}
+  .invoice-print-area,.invoice-print-area *{visibility:visible!important}
+  .invoice-print-area{display:block!important;position:absolute;inset:0;width:100%;padding:0;color:#111!important;background:#fff!important;font-family:Arial,sans-serif;font-size:12px}
+  .invoice-print-area header{display:flex;justify-content:space-between;gap:20px;margin-bottom:25px}
+  .invoice-print-area h1{margin:0 0 8px;font-size:23px;color:#123b2b}
+  .invoice-print-area h2{margin:0 0 8px;font-size:20px}
+  .invoice-print-area p{margin:4px 0;color:#333}
+  .print-invoice-number{text-align:right}
+  .print-invoice-number strong{font-size:15px}
+  .invoice-print-area hr{margin:20px 0;border:0;border-top:1px solid #bbb}
+  .print-client{margin:25px 0}
+  .invoice-print-area table{width:100%;border-collapse:collapse;margin:25px 0}
+  .invoice-print-area th,.invoice-print-area td{padding:12px 8px;border:1px solid #bbb;text-align:left;color:#111}
+  .invoice-print-area th{background:#edf4ef}
+  .print-total{width:280px;margin-left:auto}
+  .print-total p{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ddd}
+  .print-payment-status{margin-top:15px;font-weight:bold}
+  .invoice-print-area footer{margin-top:55px;padding-top:15px;border-top:1px solid #bbb;text-align:center;color:#444}
+}
+@media(prefers-reduced-motion:reduce){.accounting-page,.accounting-stat,.accounting-panel{animation:none!important;transition:none!important}}
+
+/* FINITION VISUELLE — COMPTABILITÉ SAMA FBO */
+
+/* Cartes et panneaux */
+.accounting-stat,
+.accounting-panel {
+  border: 1px solid rgba(214,173,85,.34);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.025),
+    0 10px 28px rgba(0,0,0,.22);
+}
+
+.accounting-stat:hover,
+.accounting-panel:hover {
+  border-color: rgba(52,211,153,.62);
+}
+
+/* Formulaires */
+.accounting-form input,
+.accounting-form select {
+  border: 1px solid rgba(52,211,153,.40);
+}
+
+.accounting-form input:hover,
+.accounting-form select:hover {
+  border-color: rgba(214,173,85,.65);
+}
+
+.accounting-form input:focus,
+.accounting-form select:focus {
+  border-color: #34D399;
+}
+
+/* Historique des opérations */
+.accounting-table-wrap {
+  border: 1px solid rgba(214,173,85,.30);
+  border-radius: 12px;
+}
+
+.accounting-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.accounting-table th {
+  background: rgba(16,185,129,.10);
+  border-bottom: 2px solid rgba(214,173,85,.40);
+  border-right: 1px solid rgba(214,173,85,.14);
+}
+
+.accounting-table td {
+  border-top: 1px solid rgba(214,173,85,.22);
+  border-right: 1px solid rgba(214,173,85,.12);
+}
+
+.accounting-table th:last-child,
+.accounting-table td:last-child {
+  border-right: 0;
+}
+
+.accounting-table tbody tr:hover td {
+  background: rgba(16,185,129,.055);
+}
+
+/* Listes et détails */
+.accounting-list-row {
+  border-bottom: 1px solid rgba(214,173,85,.24);
+}
+
+.invoice-detail > div {
+  border: 1px solid rgba(52,211,153,.38);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.025);
+}
+
+.payment-form {
+  border-top: 1px solid rgba(214,173,85,.38);
+}
+
+.accounting-empty {
+  border-color: rgba(52,211,153,.42);
+}
+
+.sale-preview {
+  border-color: rgba(214,173,85,.40);
+}
+
+/* Impression */
+@media print {
+  .invoice-print-area th,
+  .invoice-print-area td {
+    border: 1px solid #aebeb4 !important;
+  }
+
+  .invoice-print-area th {
+    background: #edf4ef !important;
+    color: #111 !important;
+  }
+}
+

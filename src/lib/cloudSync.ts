@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDocs,
   writeBatch,
 } from 'firebase/firestore'
 import { auth, db } from './firebase'
@@ -67,4 +68,43 @@ export function scheduleCloudSave(
       console.error(`Erreur de sauvegarde ${storageKey} :`, error)
     }
   }, 700)
+}
+
+
+/**
+ * Supprime les données métier du compte connecté dans Firestore.
+ * Le compte Firebase et les informations de profil/facturation sont conservés.
+ */
+export async function resetUserWorkspaceInCloud(uid: string): Promise<void> {
+  const user = auth.currentUser
+  if (!user || user.uid !== uid) {
+    throw new Error('La session a changé. Reconnectez-vous puis réessayez.')
+  }
+
+  // Invalide les sauvegardes différées afin qu'elles ne réécrivent pas les données supprimées.
+  for (const storageKey of Object.keys(collections)) {
+    const key = `${uid}:${storageKey}`
+    pending.set(key, (pending.get(key) || 0) + 1)
+  }
+
+  for (const collectionName of Object.values(collections)) {
+    if (auth.currentUser?.uid !== uid) {
+      throw new Error('La session a changé pendant la réinitialisation.')
+    }
+
+    const collectionRef = collection(db, 'users', uid, collectionName)
+    const snapshot = await getDocs(collectionRef)
+
+    for (let start = 0; start < snapshot.docs.length; start += 450) {
+      if (auth.currentUser?.uid !== uid) {
+        throw new Error('La session a changé pendant la réinitialisation.')
+      }
+
+      const batch = writeBatch(db)
+      snapshot.docs.slice(start, start + 450).forEach((document) => {
+        batch.delete(document.ref)
+      })
+      await batch.commit()
+    }
+  }
 }

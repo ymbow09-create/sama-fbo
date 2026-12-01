@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Sun, Moon } from 'lucide-react'
+import { Sun, Moon, RotateCcw } from 'lucide-react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth } from './lib/firebase'
 import { syncUserData } from './lib/sync'
+import { resetUserWorkspaceInCloud } from './lib/cloudSync'
 import SamaLogo from './components/SamaLogo'
 import Login from './components/Login'
 import Navigation, { type PageName } from './components/Navigation'
@@ -43,6 +44,7 @@ function App() {
   const [syncReady, setSyncReady] = useState(false)
   const [syncError, setSyncError] = useState('')
   const [syncAttempt, setSyncAttempt] = useState(0)
+  const [isResetting, setIsResetting] = useState(false)
   const [activePage, setActivePage] = useState<PageName>('Accueil')
   const [stats, setStats] = useState<DashboardStats>(getDashboardStats)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => localStorage.getItem('sama-fbo-theme') === 'light' ? 'light' : 'dark')
@@ -70,6 +72,52 @@ function App() {
   }, [syncAttempt])
 
   async function handleLogout() { try { await signOut(auth); setActivePage('Accueil') } catch (error) { console.error('Erreur lors de la déconnexion :', error) } }
+
+  async function handleResetWorkspace() {
+    const confirmed = window.confirm(
+      'ATTENTION : cette opération va supprimer définitivement vos produits, stocks, ventes, factures, dépenses, prospects, clients, planning et mouvements de stock, sur cet appareil et dans Firebase. Votre compte, votre connexion, votre thème et les informations du vendeur seront conservés. Continuer ?'
+    )
+    if (!confirmed) return
+
+    const typedConfirmation = window.prompt('Pour confirmer la remise à zéro, écrivez exactement : RESET')
+    if (typedConfirmation !== 'RESET') {
+      if (typedConfirmation !== null) window.alert('Confirmation incorrecte. Aucune donnée n’a été supprimée.')
+      return
+    }
+
+    const uid = auth.currentUser?.uid
+    if (!uid) {
+      window.alert('Votre session n’est plus active. Reconnectez-vous.')
+      return
+    }
+
+    setIsResetting(true)
+    try {
+      await resetUserWorkspaceInCloud(uid)
+
+      const dataKeys = [
+        'sama-fbo-products',
+        'sama-fbo-sales',
+        'sama-fbo-expenses',
+        'sama-fbo-invoices',
+        'sama-fbo-stock-movements',
+        'sama-fbo-planning',
+        'sama-fbo-contacts',
+      ]
+      dataKeys.forEach((key) => localStorage.setItem(key, '[]'))
+
+      setStats({ revenue: 0, creditsCC: 0, expenses: 0, result: 0 })
+      setActivePage('Accueil')
+      window.alert('Votre espace de travail a été réinitialisé. Votre compte et vos paramètres ont été conservés.')
+    } catch (error) {
+      console.error('Erreur pendant la réinitialisation :', error)
+      window.alert(error instanceof Error
+        ? `La réinitialisation n’a pas pu être terminée : ${error.message}`
+        : 'La réinitialisation a échoué. Vos données locales ont été conservées.')
+    } finally {
+      setIsResetting(false)
+    }
+  }
   function navigateToPage(page: PageName) { if (page === 'Accueil') setStats(getDashboardStats()); setActivePage(page) }
 
   if (showSplash || !authReady) return <Splash />
@@ -91,7 +139,7 @@ function App() {
     <Navigation activePage={activePage} onNavigate={navigateToPage} />
     <main className="dashboard">
       <header className="topbar"><div className="brand"><div className="brand-mark"><SamaLogo size={38} /></div><div><h2>SAMA FBO</h2><span>ÉTUDES · RIGUEUR · CROISSANCE</span></div></div>
-        <div className="profile"><span>{user}</span><div className="avatar">{user.charAt(0).toUpperCase()}</div><button className="theme-toggle" onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre'} title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}>{theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}<span>{theme === 'dark' ? 'Mode clair' : 'Mode sombre'}</span></button><button className="logout-button" onClick={handleLogout}>Déconnexion</button></div>
+        <div className="profile"><span>{user}</span><div className="avatar">{user.charAt(0).toUpperCase()}</div><button className="theme-toggle" onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre'} title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}>{theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}<span>{theme === 'dark' ? 'Mode clair' : 'Mode sombre'}</span></button><button className="reset-workspace-button" onClick={handleResetWorkspace} disabled={isResetting} title="Effacer les données de travail">{isResetting ? "Réinitialisation…" : <><RotateCcw size={15} /><span>Réinitialiser</span></>}</button><button className="logout-button" onClick={handleLogout}>Déconnexion</button></div>
       </header>
       {activePage === 'Accueil' ? <>
         <section className="welcome"><span className="eyebrow">VOTRE ESPACE PERSONNEL</span><h1>Construisez votre réussite.</h1><p>Organisez vos études, développez votre activité Forever et avancez vers vos objectifs.</p></section>

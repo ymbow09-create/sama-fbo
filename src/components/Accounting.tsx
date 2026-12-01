@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { scheduleCloudSave } from '../lib/cloudSync'
+import InvoiceReceipt from './InvoiceReceipt'
 import './Accounting.css'
 
 type Product = {
@@ -163,6 +164,7 @@ function Accounting() {
   const [expenseDate, setExpenseDate] = useState(today())
 
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null)
+  const [receiptOpen, setReceiptOpen] = useState(false)
   const [paymentAmount, setPaymentAmount] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('Espèces')
   const [message, setMessage] = useState('')
@@ -398,6 +400,7 @@ function Accounting() {
     setSaleDate(today())
     setInitialPayment('')
     setSelectedInvoiceId(invoice.id)
+    setReceiptOpen(true)
     setMessage(`Vente enregistrée et facture ${invoice.number} créée. Le stock a été diminué une seule fois.`)
   }
 
@@ -633,7 +636,7 @@ function Accounting() {
           <section className="accounting-panel accounting-history">
             <div className="accounting-panel-title invoice-actions-heading">
               <div><span className="eyebrow">DÉTAIL DE FACTURE</span><h2>{selectedInvoice.number}</h2><p>{selectedInvoice.client} · {selectedInvoice.date} · {invoiceStatus(selectedInvoice)}</p></div>
-              <div className="accounting-row-actions"><button type="button" onClick={printInvoice}>Imprimer / Enregistrer en PDF</button><button type="button" onClick={() => setSelectedInvoiceId(null)}>Fermer</button></div>
+              <div className="accounting-row-actions"><button type="button" onClick={() => setReceiptOpen(true)}>Afficher le reçu animé</button><button type="button" onClick={printInvoice}>Imprimer / Enregistrer en PDF</button><button type="button" onClick={() => setSelectedInvoiceId(null)}>Fermer</button></div>
             </div>
             <div className="invoice-detail">
               <div><span>Total facture</span><strong>{formatFCFA(selectedInvoice.total)}</strong></div>
@@ -714,6 +717,7 @@ function Accounting() {
           <footer>Merci pour votre confiance.</footer>
         </div>
       )}
+      {receiptOpen && selectedInvoice && <InvoiceReceipt invoice={selectedInvoice} seller={seller} onClose={() => setReceiptOpen(false)} />}
     </section>
   )
 }
