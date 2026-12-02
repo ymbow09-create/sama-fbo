@@ -500,3 +500,50 @@
     padding: 14px;
   }
 }
+
+/* SAMA FBO — Contraste du dock Liquid Glass en mode clair */
+:root[data-theme="light"] .liquid-dock {
+  color: #f4f7f4;
+  background: rgba(5, 15, 10, 0.96);
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+:root[data-theme="light"] .liquid-dock .nav-tab {
+  color: rgba(244, 247, 244, 0.88);
+}
+
+:root[data-theme="light"] .liquid-dock .nav-tab.active {
+  color: #fde68a;
+}
+
+:root[data-theme="light"] .liquid-dock .action-card {
+  color: #f4f7f4;
+  background: rgba(16, 185, 129, 0.13);
+  border-color: rgba(52, 211, 153, 0.32);
+}
+
+:root[data-theme="light"] .liquid-dock .action-label {
+  color: #f4f7f4;
+}
+
+:root[data-theme="light"] .liquid-dock .action-card svg {
+  color: #6ee7b7;
+}
+
+:root[data-theme="light"] .liquid-dock .action-card.active {
+  color: #fde68a;
+  background: rgba(214, 173, 85, 0.18);
+  border-color: rgba(214, 173, 85, 0.75);
+}
+
+:root[data-theme="light"] .liquid-dock .action-card.active .action-label,
+:root[data-theme="light"] .liquid-dock .action-card.active svg {
+  color: #fde68a;
+}
+
+/* SAMA FBO — Préservation du dock flottant en mode clair */
+:root[data-theme="light"] nav.mobile-nav {
+  color: #f4f7f4;
+  background: transparent;
+  border-color: transparent;
+}
