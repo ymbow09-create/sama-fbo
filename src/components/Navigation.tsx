@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import SamaLogo from './SamaLogo'
 import {
-  Home, Calculator, Package, CalendarDays, Users, BrainCircuit, ScanLine,
-  ReceiptText, Plus, X,
+  Home, Calculator, Package, CalendarDays, Users, BrainCircuit,
+  ScanLine, ReceiptText, Plus, X,
 } from 'lucide-react'
 
 export type PageName =
@@ -15,7 +15,10 @@ export type PageName =
   | 'SAMA SCAN'
   | 'Factures'
 
-type NavigationProps = { activePage: PageName; onNavigate: (page: PageName) => void }
+type NavigationProps = {
+  activePage: PageName
+  onNavigate: (page: PageName) => void
+}
 
 const menuItems = [
   { name: 'Accueil' as PageName, icon: Home, shortName: 'Accueil' },
@@ -28,18 +31,39 @@ const menuItems = [
   { name: 'Factures' as PageName, icon: ReceiptText, shortName: 'Factures' },
 ]
 
-// Quatre accès directs, les quatre autres restent accessibles dans le bouton central.
 const mobileMainItems = [menuItems[0], menuItems[1], menuItems[2], menuItems[4]]
-const mobileMoreItems = menuItems.filter((item) => !mobileMainItems.some((main) => main.name === item.name))
+const mobileMoreItems = [menuItems[3], menuItems[5], menuItems[6], menuItems[7]]
 
 function Navigation({ activePage, onNavigate }: NavigationProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const activeMainIndex = mobileMainItems.findIndex((item) => item.name === activePage)
   const hasMorePageActive = mobileMoreItems.some((item) => item.name === activePage)
+  const activeIndex = activeMainIndex >= 0 ? activeMainIndex : -1
+  const dockRef = useRef<HTMLElement>(null)
 
   function handleNavigate(page: PageName) {
     onNavigate(page)
     setMenuOpen(false)
   }
+
+  useEffect(() => {
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    function closeOnOutside(event: MouseEvent | TouchEvent) {
+      if (menuOpen && dockRef.current && !dockRef.current.contains(event.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    document.addEventListener('mousedown', closeOnOutside)
+    document.addEventListener('touchstart', closeOnOutside, { passive: true })
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('mousedown', closeOnOutside)
+      document.removeEventListener('touchstart', closeOnOutside)
+    }
+  }, [menuOpen])
 
   return <>
     <aside className="sidebar">
@@ -52,45 +76,77 @@ function Navigation({ activePage, onNavigate }: NavigationProps) {
         {menuItems.map((item) => {
           const Icon = item.icon
           const isActive = activePage === item.name
-          return <button key={item.name} type="button" className={`nav-item ${isActive ? 'active' : ''}`} onClick={() => onNavigate(item.name)} aria-current={isActive ? 'page' : undefined}>
-            <Icon size={19} aria-hidden="true" /><span>{item.name}</span>
+          return <button
+            key={item.name}
+            type="button"
+            className={`nav-item ${isActive ? 'active' : ''}`}
+            onClick={() => onNavigate(item.name)}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            <Icon size={19} aria-hidden="true" />
+            <span>{item.name}</span>
           </button>
         })}
       </nav>
       <div className="sidebar-footer"><span>ÉTUDES · RIGUEUR</span><span>CROISSANCE</span></div>
     </aside>
 
-    <nav className={`mobile-nav ${menuOpen ? 'menu-open' : ''}`} aria-label="Navigation mobile">
-      <span className="mobile-nav-light" aria-hidden="true" />
-      {mobileMainItems.slice(0, 2).map((item) => {
-        const Icon = item.icon
-        const isActive = activePage === item.name
-        return <button key={item.name} type="button" className={`mobile-nav-item ${isActive ? 'active' : ''}`} onClick={() => handleNavigate(item.name)} aria-current={isActive ? 'page' : undefined}>
-          <Icon size={21} aria-hidden="true" /><span>{item.shortName}</span>
-        </button>
-      })}
+    <nav
+      ref={dockRef}
+      className={`mobile-nav ${menuOpen ? 'menu-open' : ''} ${hasMorePageActive ? 'more-page-active' : ''}`}
+      aria-label="Navigation mobile"
+    >
+      <div className={`liquid-dock ${menuOpen ? 'expanded' : ''}`}>
+        <div className="nav-tabs-layer">
+          <span
+            className="active-pill"
+            style={{ transform: activeIndex >= 0 ? `translateX(${activeIndex * 100}%)` : 'scale(0.85)', opacity: activeIndex >= 0 ? 1 : 0 }}
+            aria-hidden="true"
+          />
+          {mobileMainItems.map((item) => {
+            const Icon = item.icon
+            const isActive = activePage === item.name
+            return <button
+              key={item.name}
+              type="button"
+              className={`nav-tab ${isActive ? 'active' : ''}`}
+              onClick={() => handleNavigate(item.name)}
+              aria-label={item.name}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <Icon size={22} aria-hidden="true" />
+              <span>{item.shortName}</span>
+            </button>
+          })}
+        </div>
 
-      <button type="button" className={`mobile-nav-center ${menuOpen || hasMorePageActive ? 'active' : ''}`} onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? 'Fermer les rubriques' : 'Ouvrir les autres rubriques'} aria-expanded={menuOpen}>
-        {menuOpen ? <X size={25} /> : <Plus size={27} />}
+        <div className="quick-grid-layer" aria-label="Autres rubriques">
+          {mobileMoreItems.map((item) => {
+            const Icon = item.icon
+            const isActive = activePage === item.name
+            return <button
+              key={item.name}
+              type="button"
+              className={`action-card ${isActive ? 'active' : ''}`}
+              onClick={() => handleNavigate(item.name)}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <Icon size={22} aria-hidden="true" />
+              <span className="action-label">{item.shortName}</span>
+            </button>
+          })}
+        </div>
+      </div>
+
+      <button
+        className={`fab-toggle ${menuOpen ? 'is-open' : ''}`}
+        type="button"
+        onClick={() => setMenuOpen((open) => !open)}
+        aria-expanded={menuOpen}
+        aria-label={menuOpen ? 'Fermer les autres rubriques' : 'Ouvrir les autres rubriques'}
+      >
+        {menuOpen ? <X className="fab-icon" size={23} /> : <Plus className="fab-icon" size={23} />}
       </button>
-
-      {mobileMainItems.slice(2).map((item) => {
-        const Icon = item.icon
-        const isActive = activePage === item.name
-        return <button key={item.name} type="button" className={`mobile-nav-item ${isActive ? 'active' : ''}`} onClick={() => handleNavigate(item.name)} aria-current={isActive ? 'page' : undefined}>
-          <Icon size={21} aria-hidden="true" /><span>{item.shortName}</span>
-        </button>
-      })}
-
-      {menuOpen && <div className="mobile-menu-panel">
-        <span className="mobile-menu-title">AUTRES RUBRIQUES</span>
-        {mobileMoreItems.map((item) => {
-          const Icon = item.icon
-          return <button key={item.name} type="button" className={`mobile-menu-item ${activePage === item.name ? 'active' : ''}`} onClick={() => handleNavigate(item.name)} aria-current={activePage === item.name ? 'page' : undefined}>
-            <Icon size={19} aria-hidden="true" /><span>{item.name}</span>
-          </button>
-        })}
-      </div>}
     </nav>
   </>
 }
