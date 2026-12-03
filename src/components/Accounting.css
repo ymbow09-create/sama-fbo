@@ -164,3 +164,10 @@
   }
 }
 
+
+/* SAMA-FBO-MULTI-PRODUCT-INVOICE */
+.invoice-cart-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 12px}
+.invoice-cart-line{display:grid;gap:9px;padding:15px;margin:10px 0;border:1px solid rgba(214,173,85,.24);border-radius:14px;background:rgba(16,185,129,.045)}
+.invoice-cart-line .accounting-row-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.invoice-line-meta{font-size:.84rem;color:#a7b9ae}
+@media(max-width:600px){.invoice-cart-heading{align-items:stretch}.invoice-cart-heading button{width:100%}.invoice-cart-line{padding:12px}}

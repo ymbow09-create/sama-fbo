@@ -39,6 +39,17 @@ type Payment = {
   method: string
 }
 
+type InvoiceLine = {
+  id: string
+  productId?: string
+  productName: string
+  quantity: number
+  unitPrice: number
+  total: number
+  ccTotal: number
+  saleId?: string
+}
+
 type Invoice = {
   id: string
   number: string
@@ -51,6 +62,8 @@ type Invoice = {
   ccTotal: number
   saleId: string
   payments: Payment[]
+  lines?: InvoiceLine[]
+  saleIds?: string[]
 }
 
 type Seller = {
@@ -118,6 +131,23 @@ function loadSeller(): Seller {
   }
 }
 
+function invoiceLines(invoice: Invoice): InvoiceLine[] {
+  if (Array.isArray(invoice.lines) && invoice.lines.length > 0) return invoice.lines
+  return [{
+    id: `${invoice.id}-legacy-line`,
+    productName: invoice.productName || 'Produit',
+    quantity: Number(invoice.quantity) || 0,
+    unitPrice: Number(invoice.unitPrice) || 0,
+    total: Number(invoice.total) || 0,
+    ccTotal: Number(invoice.ccTotal) || 0,
+    saleId: invoice.saleId,
+  }]
+}
+
+function invoicePayments(invoice: Invoice): Payment[] {
+  return Array.isArray(invoice.payments) ? invoice.payments : []
+}
+
 function formatFCFA(value: number) {
   return `${new Intl.NumberFormat('fr-FR').format(value)} FCFA`
 }
@@ -141,7 +171,7 @@ function Accounting() {
   const [products, setProducts] = useState<Product[]>(loadProducts)
   const [sales, setSales] = useState<Sale[]>(() => loadData<Sale>(SALES_KEY))
   const [expenses, setExpenses] = useState<Expense[]>(() => loadData<Expense>(EXPENSES_KEY))
-  const [invoices, setInvoices] = useState<Invoice[]>(() => loadData<Invoice>(INVOICES_KEY))
+  const [invoices, setInvoices] = useState<Invoice[]>(() => loadData<Invoice>(INVOICES_KEY).map((invoice) => ({ ...invoice, payments: Array.isArray(invoice.payments) ? invoice.payments : [] })))
   const [seller, setSeller] = useState<Seller>(loadSeller)
 
   const [productName, setProductName] = useState('')
@@ -151,8 +181,7 @@ function Accounting() {
   const [productMinStock, setProductMinStock] = useState('0')
   const [editingProduct, setEditingProduct] = useState<string | null>(null)
 
-  const [saleProduct, setSaleProduct] = useState('')
-  const [saleQuantity, setSaleQuantity] = useState('1')
+  const [cartItems, setCartItems] = useState<{ id: string; productId: string; quantity: string }[]>([])
   const [saleClient, setSaleClient] = useState('')
   const [saleDate, setSaleDate] = useState(today())
   const [initialPayment, setInitialPayment] = useState('')
@@ -212,7 +241,7 @@ function Accounting() {
   const lowStock = products.filter((product) => product.stock > 0 && product.stock <= product.minStock).length
   const outOfStock = products.filter((product) => product.stock === 0).length
   const totalReceivables = invoices.reduce(
-    (sum, invoice) => sum + Math.max(0, invoice.total - invoice.payments.reduce((p, item) => p + item.amount, 0)),
+    (sum, invoice) => sum + Math.max(0, invoice.total - invoicePayments(invoice).reduce((p, item) => p + item.amount, 0)),
     0,
   )
   const selectedInvoice = invoices.find((invoice) => invoice.id === selectedInvoiceId) || null
@@ -237,7 +266,7 @@ function Accounting() {
       debit: 0,
       credit: invoice.total,
     }]
-    invoice.payments.forEach((payment) => {
+    invoicePayments(invoice).forEach((payment) => {
       const cashAccount = payment.method === 'Virement bancaire' ? '521' : '571'
       const cashName = payment.method === 'Virement bancaire' ? 'Banque' : 'Caisse / paiement reçu'
       rows.push({
@@ -320,95 +349,106 @@ function Accounting() {
     setMessage('Produit supprimé.')
   }
 
-  function saveSale(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const product = products.find((item) => item.id === saleProduct)
-    const quantity = Number(saleQuantity)
-    if (!product || !Number.isInteger(quantity) || quantity <= 0) {
-      setMessage('Choisis un produit et une quantité valide.')
+  function addCartLine() {
+    const available = products.filter((product) => product.stock > 0 && !cartItems.some((line) => line.productId === product.id))
+    const productId = available[0]?.id || products.find((product) => product.stock > 0)?.id || ''
+    if (!productId) {
+      setMessage('Ajoute d’abord des produits avec du stock au catalogue.')
       return
     }
-    if (quantity > product.stock) {
-      setMessage(`Stock insuffisant pour ${product.name}. Disponible : ${product.stock}.`)
+    setCartItems((previous) => [...previous, { id: makeId(), productId, quantity: '1' }])
+  }
+
+  function saveSale(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (cartItems.length === 0) {
+      setMessage('Ajoute au moins un produit à la facture.')
       return
     }
 
-    const total = product.price * quantity
+    const prepared = cartItems.map((line) => {
+      const product = products.find((item) => item.id === line.productId)
+      const quantity = Number(line.quantity)
+      return { line, product, quantity }
+    })
+    const invalid = prepared.find(({ product, quantity }) => !product || !Number.isInteger(quantity) || quantity <= 0)
+    if (invalid) {
+      setMessage('Vérifie les produits et les quantités de chaque ligne.')
+      return
+    }
+
+    const requiredByProduct = new Map<string, number>()
+    prepared.forEach(({ product, quantity }) => {
+      if (product) requiredByProduct.set(product.id, (requiredByProduct.get(product.id) || 0) + quantity)
+    })
+    for (const [productId, required] of requiredByProduct) {
+      const product = products.find((item) => item.id === productId)
+      if (!product || required > product.stock) {
+        setMessage(`Stock insuffisant pour ${product?.name || 'un produit'}. Disponible : ${product?.stock ?? 0}, demandé : ${required}.`)
+        return
+      }
+    }
+
+    const lines: InvoiceLine[] = prepared.map(({ product, quantity }) => ({
+      id: makeId(), productId: product!.id, productName: product!.name,
+      quantity, unitPrice: product!.price, total: product!.price * quantity,
+      ccTotal: product!.cc * quantity,
+    }))
+    const total = lines.reduce((sum, line) => sum + line.total, 0)
+    const ccTotal = lines.reduce((sum, line) => sum + line.ccTotal, 0)
     const paid = initialPayment.trim() === '' ? 0 : Number(initialPayment)
     if (!Number.isFinite(paid) || paid < 0 || paid > total) {
       setMessage('Le règlement initial doit être compris entre 0 et le total de la facture.')
       return
     }
 
-    const saleId = makeId()
     const client = saleClient.trim() || 'Client non renseigné'
-    const newSale: Sale = {
-      id: saleId,
-      productId: product.id,
-      productName: product.name,
-      quantity,
-      unitPrice: product.price,
-      total,
-      ccTotal: product.cc * quantity,
-      client,
-      date: saleDate,
-    }
-    const payments: Payment[] = paid > 0 ? [{
-      id: makeId(),
-      date: saleDate,
-      amount: paid,
-      method: initialPaymentMethod,
-    }] : []
+    const newSales: Sale[] = lines.map((line) => ({
+      id: makeId(), productId: line.productId, productName: line.productName,
+      quantity: line.quantity, unitPrice: line.unitPrice, total: line.total,
+      ccTotal: line.ccTotal, client, date: saleDate,
+    }))
+    lines.forEach((line, index) => { line.saleId = newSales[index].id })
+    const payments: Payment[] = paid > 0 ? [{ id: makeId(), date: saleDate, amount: paid, method: initialPaymentMethod }] : []
     const invoice: Invoice = {
-      id: makeId(),
-      number: invoiceNumber(saleDate, invoices),
-      date: saleDate,
-      client,
-      productName: product.name,
-      quantity,
-      unitPrice: product.price,
-      total,
-      ccTotal: product.cc * quantity,
-      saleId,
-      payments,
+      id: makeId(), number: invoiceNumber(saleDate, invoices), date: saleDate, client,
+      // Champs historiques conservés pour compatibilité avec les anciennes factures.
+      productName: lines[0].productName, quantity: lines[0].quantity,
+      unitPrice: lines[0].unitPrice, total, ccTotal,
+      saleId: newSales[0].id, saleIds: newSales.map((sale) => sale.id), lines, payments,
     }
 
-    setProducts((previous) => previous.map((item) => item.id === product.id
-      ? { ...item, stock: item.stock - quantity }
-      : item))
-    setSales((previous) => [newSale, ...previous])
+    setProducts((previous) => previous.map((item) => {
+      const sold = requiredByProduct.get(item.id) || 0
+      return sold ? { ...item, stock: item.stock - sold } : item
+    }))
+    setSales((previous) => [...newSales.reverse(), ...previous])
     setInvoices((previous) => [invoice, ...previous])
 
-    // Le mouvement est ajouté ici une seule fois : le module Stock ne doit pas
-    // refaire une sortie lorsqu'un règlement est ajouté à la facture.
     const movements = loadData<Movement>(MOVEMENTS_KEY)
-    const movement: Movement = {
-      id: makeId(),
-      productId: product.id,
-      productName: product.name,
-      type: 'sortie',
-      quantity,
-      date: new Date().toISOString(),
+    const newMovements: Movement[] = lines.map((line) => ({
+      id: makeId(), productId: line.productId || '', productName: line.productName,
+      type: 'sortie', quantity: line.quantity, date: new Date().toISOString(),
       note: `Vente facturée ${invoice.number}`,
-    }
-    const updatedMovements = [movement, ...movements]
+    }))
+    const updatedMovements = [...newMovements, ...movements]
     localStorage.setItem(MOVEMENTS_KEY, JSON.stringify(updatedMovements))
     scheduleCloudSave(MOVEMENTS_KEY, updatedMovements)
 
-    setSaleQuantity('1')
+    setCartItems([])
     setSaleClient('')
     setSaleDate(today())
     setInitialPayment('')
     setSelectedInvoiceId(invoice.id)
     setReceiptOpen(true)
-    setMessage(`Vente enregistrée et facture ${invoice.number} créée. Le stock a été diminué une seule fois.`)
+    setMessage(`Vente enregistrée : ${lines.length} ligne(s), facture ${invoice.number}. Le stock a été diminué une seule fois par produit.`)
   }
 
   function addPayment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!selectedInvoice) return
     const amount = Number(paymentAmount)
-    const due = Math.max(0, selectedInvoice.total - selectedInvoice.payments.reduce((sum, item) => sum + item.amount, 0))
+    const due = Math.max(0, selectedInvoice.total - invoicePayments(selectedInvoice).reduce((sum, item) => sum + item.amount, 0))
     if (!Number.isFinite(amount) || amount <= 0 || amount > due) {
       setMessage(`Saisis un règlement positif, inférieur ou égal au reste dû (${formatFCFA(due)}).`)
       return
@@ -420,7 +460,7 @@ function Accounting() {
       method: paymentMethod,
     }
     setInvoices((previous) => previous.map((invoice) => invoice.id === selectedInvoice.id
-      ? { ...invoice, payments: [...invoice.payments, payment] }
+      ? { ...invoice, payments: [...invoicePayments(invoice), payment] }
       : invoice))
     setPaymentAmount('')
     setMessage(`Règlement de ${formatFCFA(amount)} ajouté à la facture ${selectedInvoice.number}.`)
@@ -482,7 +522,7 @@ function Accounting() {
   }
 
   function invoiceStatus(invoice: Invoice) {
-    const paid = invoice.payments.reduce((sum, payment) => sum + payment.amount, 0)
+    const paid = invoicePayments(invoice).reduce((sum, payment) => sum + payment.amount, 0)
     if (paid >= invoice.total) return 'Payée'
     if (paid > 0) return 'Partiellement payée'
     return 'Impayée'
@@ -577,13 +617,22 @@ function Accounting() {
             <p>Chaque vente crée une facture numérotée et met le stock à jour une seule fois.</p>
           </div>
           <form className="accounting-form" onSubmit={saveSale}>
-            <label htmlFor="sale-product">Produit vendu</label>
-            <select id="sale-product" value={saleProduct} onChange={(e) => setSaleProduct(e.target.value)} required>
-              <option value="">Choisir un produit</option>
-              {products.map((product) => <option value={product.id} key={product.id} disabled={product.stock === 0}>{product.name} — {product.stock} disponible(s)</option>)}
-            </select>
-            <label htmlFor="sale-quantity">Quantité</label>
-            <input id="sale-quantity" type="number" min="1" step="1" value={saleQuantity} onChange={(e) => setSaleQuantity(e.target.value)} required />
+            <div className="invoice-cart-heading"><strong>Produits de la facture</strong><button className="accounting-secondary" type="button" onClick={addCartLine}>Ajouter un produit</button></div>
+            {cartItems.length === 0 ? <p className="accounting-empty">Aucun produit ajouté. Clique sur « Ajouter un produit ».</p> : cartItems.map((line, index) => {
+              const product = products.find((item) => item.id === line.productId)
+              const quantity = Number(line.quantity) || 0
+              return <div className="invoice-cart-line" key={line.id}>
+                <label htmlFor={`sale-product-${line.id}`}>Produit {index + 1}</label>
+                <select id={`sale-product-${line.id}`} value={line.productId} onChange={(e) => setCartItems((previous) => previous.map((item) => item.id === line.id ? { ...item, productId: e.target.value } : item))} required>
+                  <option value="">Choisir un produit</option>
+                  {products.map((item) => <option value={item.id} key={item.id} disabled={item.stock === 0}>{item.name} — {item.stock} disponible(s)</option>)}
+                </select>
+                <label htmlFor={`sale-quantity-${line.id}`}>Quantité</label>
+                <input id={`sale-quantity-${line.id}`} type="number" min="1" step="1" value={line.quantity} onChange={(e) => setCartItems((previous) => previous.map((item) => item.id === line.id ? { ...item, quantity: e.target.value } : item))} required />
+                <div className="accounting-row-actions"><strong>{formatFCFA((product?.price || 0) * quantity)}</strong><button type="button" className="danger-action" onClick={() => setCartItems((previous) => previous.filter((item) => item.id !== line.id))}>Retirer</button></div>
+                {product && <span className="invoice-line-meta">Stock : {product.stock} · {(product.cc * quantity).toFixed(3)} CC</span>}
+              </div>
+            })}
             <label htmlFor="sale-client">Nom du client</label>
             <input id="sale-client" value={saleClient} onChange={(e) => setSaleClient(e.target.value)} placeholder="Nom du client" />
             <label htmlFor="sale-date">Date de la vente</label>
@@ -594,17 +643,12 @@ function Accounting() {
             <select id="initial-payment-method" value={initialPaymentMethod} onChange={(e) => setInitialPaymentMethod(e.target.value)}>
               <option>Espèces</option><option>Wave</option><option>Orange Money</option><option>Virement bancaire</option><option>Autre</option>
             </select>
-            {(() => {
-              const product = products.find((item) => item.id === saleProduct)
-              const quantity = Number(saleQuantity) || 0
-              return product ? <div className="sale-preview">
-                <span>Stock disponible : <strong>{product.stock}</strong></span>
-                <span>Total facture : <strong>{formatFCFA(product.price * quantity)}</strong></span>
-                <span>CC générés : <strong>{(product.cc * quantity).toFixed(3)} CC</strong></span>
-                {quantity > product.stock && <span>Attention : quantité supérieure au stock disponible.</span>}
-              </div> : null
-            })()}
-            <button className="accounting-primary" type="submit" disabled={products.length === 0}>Enregistrer la vente et créer la facture</button>
+            <div className="sale-preview">
+              <span>Nombre de lignes : <strong>{cartItems.length}</strong></span>
+              <span>Total facture : <strong>{formatFCFA(cartItems.reduce((sum, line) => { const product = products.find((item) => item.id === line.productId); return sum + (product?.price || 0) * (Number(line.quantity) || 0) }, 0))}</strong></span>
+              <span>CC générés : <strong>{cartItems.reduce((sum, line) => { const product = products.find((item) => item.id === line.productId); return sum + (product?.cc || 0) * (Number(line.quantity) || 0) }, 0).toFixed(3)} CC</strong></span>
+            </div>
+            <button className="accounting-primary" type="submit" disabled={products.length === 0 || cartItems.length === 0}>Enregistrer la vente et créer la facture</button>
           </form>
         </section>
 
@@ -619,7 +663,7 @@ function Accounting() {
               <table className="accounting-table">
                 <thead><tr><th>Facture</th><th>Date</th><th>Client</th><th>Total</th><th>Reste dû</th><th>État</th><th></th></tr></thead>
                 <tbody>{invoices.map((invoice) => {
-                  const paid = invoice.payments.reduce((sum, item) => sum + item.amount, 0)
+                  const paid = invoicePayments(invoice).reduce((sum, item) => sum + item.amount, 0)
                   return <tr key={invoice.id}>
                     <td>{invoice.number}</td><td>{invoice.date}</td><td>{invoice.client}</td>
                     <td>{formatFCFA(invoice.total)}</td><td>{formatFCFA(Math.max(0, invoice.total - paid))}</td>
@@ -640,11 +684,12 @@ function Accounting() {
             </div>
             <div className="invoice-detail">
               <div><span>Total facture</span><strong>{formatFCFA(selectedInvoice.total)}</strong></div>
+              <div><span>CC générés</span><strong>{Number(selectedInvoice.ccTotal).toFixed(3)} CC</strong></div>
               <div><span>Total réglé</span><strong>{formatFCFA(selectedPaid)}</strong></div>
               <div><span>Reste à payer</span><strong>{formatFCFA(selectedDue)}</strong></div>
             </div>
             <h3>Historique des paiements</h3>
-            {selectedInvoice.payments.length === 0 ? <p className="accounting-empty">Aucun paiement enregistré.</p> : selectedInvoice.payments.map((payment) => (
+            {invoicePayments(selectedInvoice).length === 0 ? <p className="accounting-empty">Aucun paiement enregistré.</p> : invoicePayments(selectedInvoice).map((payment) => (
               <div className="accounting-list-row" key={payment.id}><div><strong>{formatFCFA(payment.amount)}</strong><span>{payment.date} · {payment.method}</span></div></div>
             ))}
             {selectedDue > 0 && <form className="accounting-form payment-form" onSubmit={addPayment}>
@@ -692,7 +737,7 @@ function Accounting() {
           {sales.length === 0 ? <p className="accounting-empty">Aucune vente enregistrée.</p> : <div className="accounting-table-wrap"><table className="accounting-table">
             <thead><tr><th>Date</th><th>Produit</th><th>Qté</th><th>Total</th><th>CC</th><th>Facture</th></tr></thead>
             <tbody>{sales.map((sale) => {
-              const invoice = invoices.find((item) => item.saleId === sale.id)
+              const invoice = invoices.find((item) => item.saleId === sale.id || item.saleIds?.includes(sale.id) || invoiceLines(item).some((line) => line.saleId === sale.id))
               return <tr key={sale.id}><td>{sale.date}</td><td>{sale.productName}<small>{sale.client}</small></td><td>{sale.quantity}</td><td>{formatFCFA(sale.total)}</td><td>{Number(sale.ccTotal).toFixed(3)}</td><td>{invoice ? <button type="button" onClick={() => setSelectedInvoiceId(invoice.id)}>{invoice.number}</button> : <button type="button" className="danger-action" onClick={() => deleteSale(sale.id)}>Supprimer ancienne vente</button>}</td></tr>
             })}</tbody>
           </table></div>}
@@ -711,7 +756,7 @@ function Accounting() {
           <header><div><h1>{seller.name || 'SAMA FBO'}</h1>{seller.address && <p>{seller.address}</p>}{seller.phone && <p>Tél. : {seller.phone}</p>}{seller.email && <p>{seller.email}</p>}</div><div className="print-invoice-number"><h2>FACTURE</h2><strong>{selectedInvoice.number}</strong><p>Date : {selectedInvoice.date}</p></div></header>
           <hr />
           <section className="print-client"><strong>Facturé à</strong><p>{selectedInvoice.client}</p></section>
-          <table><thead><tr><th>Désignation</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody><tr><td>{selectedInvoice.productName}</td><td>{selectedInvoice.quantity}</td><td>{formatFCFA(selectedInvoice.unitPrice)}</td><td>{formatFCFA(selectedInvoice.total)}</td></tr></tbody></table>
+          <table><thead><tr><th>Désignation</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th><th>CC</th></tr></thead><tbody>{invoiceLines(selectedInvoice).map((line) => <tr key={line.id}><td>{line.productName}</td><td>{line.quantity}</td><td>{formatFCFA(line.unitPrice)}</td><td>{formatFCFA(line.total)}</td><td>{Number(line.ccTotal).toFixed(3)}</td></tr>)}</tbody></table>
           <div className="print-total"><p>Total : <strong>{formatFCFA(selectedInvoice.total)}</strong></p><p>Déjà réglé : <strong>{formatFCFA(selectedPaid)}</strong></p><p>Reste à payer : <strong>{formatFCFA(selectedDue)}</strong></p></div>
           <p className="print-payment-status">Statut : {invoiceStatus(selectedInvoice)}</p>
           <footer>Merci pour votre confiance.</footer>

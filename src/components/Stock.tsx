@@ -7,6 +7,10 @@ import {
   AlertTriangle,
   Plus,
   History,
+  Search,
+  Pencil,
+  Trash2,
+  X,
 } from 'lucide-react'
 import { scheduleCloudSave } from '../lib/cloudSync'
 import './Stock.css'
@@ -70,6 +74,8 @@ function Stock() {
   const [movementType, setMovementType] = useState<'entrée' | 'sortie'>('entrée')
   const [quantity, setQuantity] = useState('1')
   const [note, setNote] = useState('')
+  const [search, setSearch] = useState('')
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
 
   useEffect(() => {
     localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products))
@@ -86,11 +92,28 @@ function Stock() {
     [products],
   )
 
+  const stockValue = useMemo(
+    () => products.reduce(
+      (total, product) => total + product.stock * product.price,
+      0,
+    ),
+    [products],
+  )
+
   const lowStock = products.filter(
     (product) => product.stock > 0 && product.stock <= product.minStock,
   ).length
 
   const outOfStock = products.filter((product) => product.stock === 0).length
+
+  const filteredProducts = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase('fr')
+    if (!term) return products
+
+    return products.filter((product) =>
+      product.name.toLocaleLowerCase('fr').includes(term),
+    )
+  }, [products, search])
 
   function saveMovement(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -186,6 +209,51 @@ function Stock() {
     form.reset()
   }
 
+  function saveProductChanges(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!editingProduct) return
+
+    const data = new FormData(event.currentTarget)
+    const name = String(data.get('name') || '').trim()
+    const price = Number(data.get('price'))
+    const cc = Number(data.get('cc'))
+    const minStock = Number(data.get('minStock'))
+
+    if (
+      !name ||
+      !Number.isFinite(price) || price < 0 ||
+      !Number.isFinite(cc) || cc < 0 ||
+      !Number.isInteger(minStock) || minStock < 0
+    ) {
+      alert('Vérifie les informations saisies.')
+      return
+    }
+
+    setProducts((previous) => previous.map((product) =>
+      product.id === editingProduct.id
+        ? { ...product, name, price, cc, minStock }
+        : product,
+    ))
+
+    setEditingProduct(null)
+  }
+
+  function deleteProduct(product: Product) {
+    const confirmed = window.confirm(
+      `Supprimer le produit "${product.name}" ? Son historique de mouvements sera conservé.`,
+    )
+
+    if (!confirmed) return
+
+    setProducts((previous) =>
+      previous.filter((item) => item.id !== product.id),
+    )
+
+    if (selectedProduct === product.id) {
+      setSelectedProduct('')
+    }
+  }
+
   return (
     <div className="stock-page">
       <header className="stock-header">
@@ -202,16 +270,19 @@ function Stock() {
           <span>Références produits</span>
           <strong>{products.length}</strong>
         </article>
+
         <article className="stock-stat-card">
           <ArrowDownToLine size={22} />
           <span>Unités disponibles</span>
           <strong>{totalUnits}</strong>
         </article>
+
         <article className="stock-stat-card">
           <AlertTriangle size={22} />
           <span>Stock faible</span>
           <strong>{lowStock}</strong>
         </article>
+
         <article className="stock-stat-card">
           <AlertTriangle size={22} />
           <span>Ruptures</span>
@@ -219,9 +290,16 @@ function Stock() {
         </article>
       </section>
 
+      <section className="stock-panel stock-value-panel">
+        <span>Valeur commerciale du stock actuel</span>
+        <strong>{formatFCFA(stockValue)}</strong>
+        <small>Calculée à partir du prix de vente et des quantités disponibles</small>
+      </section>
+
       <div className="stock-columns">
         <section className="stock-panel">
           <h2>Mouvement de stock</h2>
+
           <form onSubmit={saveMovement} className="stock-form">
             <label>Produit</label>
             <select
@@ -263,7 +341,7 @@ function Stock() {
               type="text"
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Ex. : Réapprovisionnement, utilisation..."
+              placeholder="Réapprovisionnement, utilisation..."
             />
 
             <button type="submit" disabled={products.length === 0}>
@@ -274,6 +352,7 @@ function Stock() {
 
         <section className="stock-panel">
           <h2>Nouveau produit</h2>
+
           <form onSubmit={addProduct} className="stock-form">
             <label>Nom du produit</label>
             <input name="name" type="text" required placeholder="Nom du produit" />
@@ -298,9 +377,26 @@ function Stock() {
       </div>
 
       <section className="stock-panel stock-inventory">
-        <h2>Inventaire des produits</h2>
-        {products.length === 0 ? (
-          <p className="stock-empty">Aucun produit enregistré pour le moment.</p>
+        <div className="stock-inventory-heading">
+          <h2>Inventaire des produits</h2>
+
+          <label className="stock-search">
+            <Search size={18} />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Rechercher un produit..."
+            />
+          </label>
+        </div>
+
+        {filteredProducts.length === 0 ? (
+          <p className="stock-empty">
+            {products.length === 0
+              ? 'Aucun produit enregistré pour le moment.'
+              : 'Aucun produit ne correspond à cette recherche.'}
+          </p>
         ) : (
           <div className="stock-table-wrapper">
             <table className="stock-table">
@@ -311,10 +407,12 @@ function Stock() {
                   <th>CC</th>
                   <th>Quantité</th>
                   <th>État</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
+
               <tbody>
-                {products.map((product) => {
+                {filteredProducts.map((product) => {
                   const status = product.stock === 0
                     ? 'Rupture'
                     : product.stock <= product.minStock
@@ -335,6 +433,27 @@ function Stock() {
                           {status}
                         </span>
                       </td>
+                      <td>
+                        <div className="stock-actions">
+                          <button
+                            type="button"
+                            className="stock-action edit"
+                            title="Modifier le produit"
+                            onClick={() => setEditingProduct(product)}
+                          >
+                            <Pencil size={16} />
+                          </button>
+
+                          <button
+                            type="button"
+                            className="stock-action delete"
+                            title="Supprimer le produit"
+                            onClick={() => deleteProduct(product)}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   )
                 })}
@@ -346,6 +465,7 @@ function Stock() {
 
       <section className="stock-panel stock-history">
         <h2><History size={20} /> Historique des mouvements</h2>
+
         {movements.length === 0 ? (
           <p className="stock-empty">Aucun mouvement enregistré.</p>
         ) : (
@@ -357,6 +477,7 @@ function Stock() {
                     ? <ArrowDownToLine size={19} />
                     : <ArrowUpFromLine size={19} />}
                 </div>
+
                 <div className="movement-details">
                   <strong>{movement.productName}</strong>
                   <span>
@@ -364,12 +485,79 @@ function Stock() {
                   </span>
                   {movement.note && <small>{movement.note}</small>}
                 </div>
+
                 <time>{new Date(movement.date).toLocaleString('fr-FR')}</time>
               </article>
             ))}
           </div>
         )}
       </section>
+
+      {editingProduct && (
+        <div className="stock-modal-backdrop" onClick={() => setEditingProduct(null)}>
+          <section
+            className="stock-edit-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stock-edit-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="stock-modal-heading">
+              <h2 id="stock-edit-title">Modifier le produit</h2>
+              <button
+                type="button"
+                className="stock-action"
+                aria-label="Fermer"
+                onClick={() => setEditingProduct(null)}
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <form className="stock-form" onSubmit={saveProductChanges}>
+              <label>Nom du produit</label>
+              <input name="name" defaultValue={editingProduct.name} required />
+
+              <label>Prix de vente (FCFA)</label>
+              <input
+                name="price"
+                type="number"
+                min="0"
+                step="1"
+                defaultValue={editingProduct.price}
+                required
+              />
+
+              <label>Crédit CC</label>
+              <input
+                name="cc"
+                type="number"
+                min="0"
+                step="0.001"
+                defaultValue={editingProduct.cc}
+                required
+              />
+
+              <label>Seuil d'alerte</label>
+              <input
+                name="minStock"
+                type="number"
+                min="0"
+                step="1"
+                defaultValue={editingProduct.minStock}
+                required
+              />
+
+              <p className="stock-edit-info">
+                Le stock actuel ({editingProduct.stock}) reste inchangé.
+                Utilise les mouvements pour le modifier.
+              </p>
+
+              <button type="submit">Enregistrer les modifications</button>
+            </form>
+          </section>
+        </div>
+      )}
     </div>
   )
 }

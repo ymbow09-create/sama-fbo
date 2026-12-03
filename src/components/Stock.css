@@ -306,90 +306,163 @@
   }
 }
 
-/* FINITION VISUELLE — STOCK SAMA FBO */
+/* Correctifs de mise en page SAMA FBO — grille et formulaires */
+.stock-page,
+.stock-page * {
+  box-sizing: border-box;
+}
 
-/* Cartes et panneaux */
-.stock-stat-card,
+.stock-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.stock-stats {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px;
+  width: 100%;
+}
+
+.stock-stat-card {
+  min-width: 0;
+  min-height: 132px;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.stock-stat-card strong {
+  line-height: 1.15;
+}
+
+.stock-value-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+.stock-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: 18px;
+  width: 100%;
+}
+
 .stock-panel {
-  border: 1px solid rgba(214,173,85,.34);
-  box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.025),
-    0 10px 28px rgba(0,0,0,.20);
-  transition: border-color .25s ease, box-shadow .25s ease;
+  min-width: 0;
+  width: 100%;
 }
 
-.stock-stat-card:hover,
-.stock-panel:hover {
-  border-color: rgba(52,211,153,.58);
-  box-shadow: 0 12px 30px rgba(0,0,0,.24);
+.stock-form {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
 }
 
-/* Formulaires */
+.stock-form label {
+  display: block;
+  width: 100%;
+  margin: 5px 0 0;
+  line-height: 1.4;
+}
+
 .stock-form input,
 .stock-form select {
-  border: 1px solid rgba(52,211,153,.38);
-  transition: border-color .2s ease, box-shadow .2s ease;
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
 }
 
-.stock-form input:hover,
-.stock-form select:hover {
-  border-color: rgba(214,173,85,.62);
+.stock-form button {
+  width: 100%;
+  max-width: 100%;
+  white-space: normal;
 }
 
-.stock-form input:focus,
-.stock-form select:focus {
-  border-color: #34d399;
-  box-shadow: 0 0 0 3px rgba(52,211,153,.14);
+.stock-inventory-heading {
+  width: 100%;
 }
 
-/* Tableau d'inventaire et historique */
+.stock-inventory-heading h2 {
+  min-width: 0;
+}
+
+.stock-search {
+  flex: 0 1 300px;
+  min-width: min(100%, 220px);
+}
+
 .stock-table-wrapper {
-  border: 1px solid rgba(214,173,85,.30);
-  border-radius: 12px;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 
-.stock-table {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-.stock-table th {
-  background: rgba(16,185,129,.10);
-  color: #b9d8c8;
-  border-bottom: 2px solid rgba(214,173,85,.42);
-  border-right: 1px solid rgba(214,173,85,.15);
-}
-
-.stock-table td {
-  border-bottom: 1px solid rgba(214,173,85,.23);
-  border-right: 1px solid rgba(214,173,85,.12);
-}
-
-.stock-table th:last-child,
-.stock-table td:last-child {
-  border-right: 0;
-}
-
-.stock-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.stock-table tbody tr:hover td {
-  background: rgba(16,185,129,.055);
-}
-
-/* Historique des mouvements */
 .stock-movement {
-  border-bottom: 1px solid rgba(214,173,85,.24);
+  min-width: 0;
 }
 
-/* Accessibilité */
-@media (prefers-reduced-motion: reduce) {
-  .stock-stat-card,
-  .stock-panel,
-  .stock-form input,
-  .stock-form select {
-    transition: none !important;
+.stock-edit-modal {
+  box-sizing: border-box;
+}
+
+@media (max-width: 1100px) {
+  .stock-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
 
+@media (max-width: 760px) {
+  .stock-columns {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .stock-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+
+  .stock-stat-card {
+    min-height: 118px;
+    padding: 14px;
+  }
+
+  .stock-stat-card span {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .stock-stat-card strong {
+    font-size: 22px;
+  }
+
+  .stock-panel {
+    padding: 16px;
+  }
+
+  .stock-inventory-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .stock-search {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .stock-stats {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
