@@ -489,7 +489,7 @@ function Accounting() {
   function deleteSale(id: string) {
     const sale = sales.find((item) => item.id === id)
     if (!sale) return
-    if (invoices.some((invoice) => invoice.saleId === id)) {
+if (invoices.some((invoice) => invoice.saleId === id || invoice.saleIds?.includes(id) || invoice.lines?.some((line) => line.saleId === id))) {
       setMessage('Cette vente possède une facture. Elle est protégée pour conserver la trace comptable.')
       return
     }
