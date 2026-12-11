@@ -694,3 +694,212 @@
     font-size: 9px;
   }
 }
+
+/* SAMA FBO — En-tête mobile professionnel */
+@media (max-width: 560px) {
+  .dashboard {
+    width: calc(100% - 24px) !important;
+    padding-top: calc(78px + env(safe-area-inset-top)) !important;
+    overflow: visible !important;
+  }
+
+  .dashboard > .topbar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 9999 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: calc(100% - 24px) !important;
+    max-width: 1200px !important;
+    min-height: 66px !important;
+    margin: 0 auto !important;
+    padding: calc(8px + env(safe-area-inset-top)) 0 9px !important;
+    gap: 8px !important;
+    background: color-mix(in srgb, var(--bg) 91%, transparent) !important;
+    border-bottom: 1px solid rgba(214, 173, 85, .28) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  }
+
+  .dashboard > .topbar > .brand {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    gap: 9px !important;
+  }
+
+  .topbar .brand-mark {
+    display: flex !important;
+    flex: 0 0 44px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    height: 44px !important;
+    overflow: visible !important;
+  }
+
+  .topbar .brand-mark img {
+    display: block !important;
+    width: 44px !important;
+    height: 44px !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain !important;
+  }
+
+  .topbar .brand-copy {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .topbar .brand-copy h2 {
+    margin: 0 !important;
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    letter-spacing: 1px !important;
+    white-space: nowrap !important;
+  }
+
+  .topbar .brand-copy > span {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    font-size: 7px !important;
+    line-height: 1.4 !important;
+    letter-spacing: .55px !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .topbar .topbar-current-page {
+    display: block !important;
+    margin-top: 2px !important;
+    overflow: hidden !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .dashboard > .topbar > .profile {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: auto !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+  }
+
+  .topbar .profile-user {
+    display: none !important;
+  }
+
+  .topbar .profile-photo-wrap,
+  .topbar .profile-photo-button {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .topbar .profile-photo-button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 2px solid rgba(214, 173, 85, .8) !important;
+    border-radius: 50% !important;
+    background: rgba(20, 35, 28, .9) !important;
+  }
+
+  .topbar .profile-photo-button img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 30% !important;
+    border-radius: 50% !important;
+  }
+
+  .topbar .profile-photo-camera {
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 15px !important;
+    height: 15px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid rgba(214, 173, 85, .7) !important;
+    border-radius: 50% !important;
+  }
+
+  .topbar .profile-photo-remove {
+    display: none !important;
+  }
+
+  .topbar .logout-button {
+    min-width: 0 !important;
+    padding: 7px 8px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+
+  .dashboard > .topbar > .profile > * {
+    flex-shrink: 0 !important;
+  }
+}
+
+@media (max-width: 370px) {
+  .dashboard > .topbar {
+    gap: 5px !important;
+  }
+
+  .topbar .brand-mark,
+  .topbar .brand-mark img {
+    width: 39px !important;
+    height: 39px !important;
+  }
+
+  .topbar .brand-mark {
+    flex-basis: 39px !important;
+  }
+
+  .topbar .brand {
+    gap: 6px !important;
+  }
+
+  .topbar .brand-copy h2 {
+    font-size: 12px !important;
+  }
+
+  .topbar .brand-copy > span {
+    font-size: 6px !important;
+  }
+
+  .topbar .topbar-current-page {
+    display: none !important;
+  }
+
+  .topbar .profile-photo-wrap,
+  .topbar .profile-photo-button {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .topbar .logout-button {
+    padding: 6px !important;
+    font-size: 9px !important;
+  }
+}

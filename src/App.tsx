@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react'
-import { Camera, RotateCcw, X } from 'lucide-react'
+import { Camera, RotateCcw } from 'lucide-react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth } from './lib/firebase'
 import { syncUserData } from './lib/sync'
@@ -206,14 +206,6 @@ function App() {
     event.target.value = ''
   }
 
-  function removeProfilePhoto() {
-    try {
-      localStorage.removeItem(profilePhotoKey)
-      setProfilePhoto('')
-    } catch (error) {
-      console.error('Impossible de retirer la photo de profil :', error)
-    }
-  }
 
   async function handleLogout() {
     try {
@@ -349,7 +341,7 @@ function App() {
         <header className="topbar">
           <div className="brand">
             <div className="brand-mark">
-              <SamaLogo size={34} />
+              <SamaLogo size={44} />
             </div>
             <div className="brand-copy">
               <h2>SAMA FBO</h2>
@@ -383,17 +375,7 @@ function App() {
                 onChange={handleProfilePhotoChange}
                 aria-label="Sélectionner une photo depuis votre appareil"
               />
-              {profilePhoto && (
-                <button
-                  type="button"
-                  className="profile-photo-remove"
-                  onClick={removeProfilePhoto}
-                  title="Retirer la photo de profil"
-                  aria-label="Retirer la photo de profil"
-                >
-                  <X size={12} />
-                </button>
-              )}
+
             </div>
 
             <ThemeToggle theme={theme} onChange={setTheme} />
