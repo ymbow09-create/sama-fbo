@@ -1,6 +1,6 @@
-﻿
-import { useEffect, useState } from 'react'
-import { RotateCcw } from 'lucide-react'
+
+import { useEffect, useRef, useState } from 'react'
+import { Camera, RotateCcw, X } from 'lucide-react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth } from './lib/firebase'
 import { syncUserData } from './lib/sync'
@@ -90,6 +90,17 @@ function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
     localStorage.getItem('sama-fbo-theme') === 'light' ? 'light' : 'dark'
   )
+  const [profilePhoto, setProfilePhoto] = useState('')
+  const profilePhotoInput = useRef<HTMLInputElement>(null)
+  const profilePhotoKey = `sama-fbo-profile-photo:${auth.currentUser?.uid || 'local'}`
+
+  useEffect(() => {
+    try {
+      setProfilePhoto(localStorage.getItem(profilePhotoKey) || '')
+    } catch (error) {
+      console.warn('Photo de profil indisponible sur cet appareil :', error)
+    }
+  }, [profilePhotoKey])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -148,6 +159,61 @@ function App() {
       unsubscribe()
     }
   }, [syncAttempt])
+
+
+  function handleProfilePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      window.alert('Choisissez un fichier image valide.')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      window.alert('Cette image est trop volumineuse. Choisissez une image de moins de 10 Mo.')
+      event.target.value = ''
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = () => {
+      const image = new Image()
+      image.onload = () => {
+        const canvas = document.createElement('canvas')
+        const maxSize = 512
+        const scale = Math.min(1, maxSize / Math.max(image.width, image.height))
+        canvas.width = Math.max(1, Math.round(image.width * scale))
+        canvas.height = Math.max(1, Math.round(image.height * scale))
+        const context = canvas.getContext('2d')
+        if (!context) {
+          window.alert('Impossible de préparer cette image. Réessayez avec une autre photo.')
+          return
+        }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height)
+        const compressedPhoto = canvas.toDataURL('image/jpeg', 0.78)
+        try {
+          localStorage.setItem(profilePhotoKey, compressedPhoto)
+          setProfilePhoto(compressedPhoto)
+        } catch {
+          window.alert('Le stockage de cette photo a échoué. Choisissez une image plus légère.')
+        }
+      }
+      image.onerror = () => window.alert('Cette image ne peut pas être ouverte.')
+      image.src = String(reader.result)
+    }
+    reader.onerror = () => window.alert('La lecture de la photo a échoué.')
+    reader.readAsDataURL(file)
+    event.target.value = ''
+  }
+
+  function removeProfilePhoto() {
+    try {
+      localStorage.removeItem(profilePhotoKey)
+      setProfilePhoto('')
+    } catch (error) {
+      console.error('Impossible de retirer la photo de profil :', error)
+    }
+  }
 
   async function handleLogout() {
     try {
@@ -283,17 +349,52 @@ function App() {
         <header className="topbar">
           <div className="brand">
             <div className="brand-mark">
-              <SamaLogo size={38} />
+              <SamaLogo size={34} />
             </div>
-            <div>
+            <div className="brand-copy">
               <h2>SAMA FBO</h2>
-              <span>ÉTUDES • RIGUEUR • CROISSANCE</span>
+              <span>ÉTUDES · RIGUEUR · CROISSANCE</span>
+              <small className="topbar-current-page">{activePage}</small>
             </div>
           </div>
 
           <div className="profile">
-            <span>{user}</span>
-            <div className="avatar">{user.charAt(0).toUpperCase()}</div>
+            <span className="profile-user">{user}</span>
+            <div className="profile-photo-wrap">
+              <button
+                type="button"
+                className="avatar profile-photo-button"
+                onClick={() => profilePhotoInput.current?.click()}
+                title="Choisir une photo de profil"
+                aria-label="Choisir une photo de profil"
+              >
+                {profilePhoto ? (
+                  <img src={profilePhoto} alt="Photo de profil" />
+                ) : (
+                  <span>{user.charAt(0).toUpperCase()}</span>
+                )}
+                <span className="profile-photo-camera"><Camera size={13} /></span>
+              </button>
+              <input
+                ref={profilePhotoInput}
+                className="profile-photo-input"
+                type="file"
+                accept="image/*"
+                onChange={handleProfilePhotoChange}
+                aria-label="Sélectionner une photo depuis votre appareil"
+              />
+              {profilePhoto && (
+                <button
+                  type="button"
+                  className="profile-photo-remove"
+                  onClick={removeProfilePhoto}
+                  title="Retirer la photo de profil"
+                  aria-label="Retirer la photo de profil"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
 
             <ThemeToggle theme={theme} onChange={setTheme} />
 
